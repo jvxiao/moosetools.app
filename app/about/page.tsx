@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { site } from '@/lib/site';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: 'About',
   description:
     'MooseTools runs page checks for people who ship sites for other people. Free single-page checks, paid full-site crawls, no ads and no forced signup.',
-  alternates: { canonical: '/about/' },
-};
+  path: '/about/',
+});
 
 export default function AboutPage() {
   return (

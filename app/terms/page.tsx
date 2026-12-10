@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { site } from '@/lib/site';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: 'Terms of Service',
   description:
     'The terms that govern use of MooseTools: what you may do with the tools, what we promise, and what we do not promise.',
-  alternates: { canonical: '/terms/' },
-};
+  path: '/terms/',
+});
 
 export default function TermsPage() {
   return (

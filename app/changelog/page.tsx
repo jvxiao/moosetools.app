@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: 'Changelog',
   description: 'What shipped on MooseTools, and when. No vanity releases.',
-  alternates: { canonical: '/changelog/' },
-};
+  path: '/changelog/',
+});
 
 const entries = [
   {

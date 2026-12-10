@@ -2,13 +2,15 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { PlanCard } from '@/components/PlanCard';
 import { plans } from '@/lib/plans';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: 'Pricing — free page checks, $19 for the whole site',
   description:
     'Every page check is free and stays free. Solo is $19/month for full-site crawls, weekly re-runs, diffs and PDF reports. Agency is $49/month with white-label reports.',
-  alternates: { canonical: '/pricing/' },
-};
+  path: '/pricing/',
+  image: '/og/pricing.png',
+});
 
 const rows: { label: string; free: string; solo: string; agency: string }[] = [
   { label: 'Single-page checks', free: 'Unlimited', solo: 'Unlimited', agency: 'Unlimited' },

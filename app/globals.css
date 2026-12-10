@@ -894,7 +894,7 @@ a.card:hover {
 
 .footer__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr));
   gap: 40px;
 }
 
@@ -1625,8 +1625,9 @@ a.card:hover {
   background: var(--bg);
 }
 
-/* 奇数条时让最后一条占满整行，否则右下角会露出一块底色空块 */
-.check-list li:last-child:nth-child(odd) {
+/* 奇数条时让最后一条占满整行，否则右下角会露出一块底色空块。
+   三列版（--three）里条目数恰好整除时不需要，强行跨列反而会在第一行留空洞。 */
+.check-list:not(.check-list--three) li:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 
@@ -2221,6 +2222,155 @@ a.card:hover {
   .ogcard__image {
     width: 100%;
     min-height: 140px;
+  }
+}
+
+/* ── 检查页正文（/check/* 的 by-hand / flags / cases）────────────────── */
+
+.guide__curl {
+  margin: 0 0 36px;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.guide__curl code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink);
+  white-space: pre;
+}
+
+.guide__curl code::before {
+  content: '$ ';
+  color: var(--accent);
+}
+
+.guide__manual {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide__manual li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.guide__num {
+  grid-column: 1;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--accent);
+}
+
+.guide__manual li > div {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.guide__manual li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.guide__manual h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.guide__manual p {
+  margin-top: 6px;
+  max-width: 74ch;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.guide__flags {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--line);
+  border-block: 1px solid var(--line);
+}
+
+.guide__flags li {
+  padding: 13px 18px 13px 34px;
+  background: var(--bg);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--muted);
+  position: relative;
+}
+
+.guide__flags li::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 20px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.65;
+}
+
+/* 奇数条时最后一条占满整行，避免右下角露出底色空块 */
+.guide__flags li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.guide__cases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.guide__cases article {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.guide__cases h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.guide__cases p {
+  margin-top: 8px;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .guide__flags,
+  .guide__cases {
+    grid-template-columns: 1fr;
+  }
+
+  /* 窄屏下 curl 一行放不下，横向滚动没有可发现的提示，直接折行读起来更顺 */
+  .guide__curl code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 }
 

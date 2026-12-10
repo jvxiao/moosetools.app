@@ -24,6 +24,17 @@ export const navLinks = [
 
 export const footerLinks = [
   {
+    title: 'Checks',
+    items: [
+      { href: '/check/robots/', label: 'robots.txt' },
+      { href: '/check/sitemap/', label: 'Sitemap' },
+      { href: '/check/redirect/', label: 'Redirects' },
+      { href: '/check/hreflang/', label: 'hreflang' },
+      { href: '/check/schema/', label: 'Structured data' },
+      { href: '/check/og/', label: 'Link preview' },
+    ],
+  },
+  {
     title: 'Product',
     items: [
       { href: '/site-audit/', label: 'Free page check' },

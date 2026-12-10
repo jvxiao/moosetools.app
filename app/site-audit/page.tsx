@@ -1,13 +1,16 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SiteAudit } from '@/components/SiteAudit';
+import { pageMeta } from '@/lib/seo';
+import { KINDS, KIND_META } from '@/lib/inspect';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: 'Free page check — 10 SEO and hygiene checks in seconds',
   description:
     'Paste a URL and get a health score with the exact problems: missing title, broken internal links, redirect chains, noindex mistakes, invalid JSON-LD and more. No signup.',
-  alternates: { canonical: '/site-audit/' },
-};
+  path: '/site-audit/',
+  image: '/og/site-audit.png',
+});
 
 const checks = [
   ['Title', 'Missing, too short, or long enough to get cut off in results'],
@@ -63,6 +66,39 @@ export default function SiteAuditPage() {
                 <span className="check-list__note">{note}</span>
               </li>
             ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">Going deeper</span>
+              <h2 className="h2">Six checks that need more than one page</h2>
+              <p className="lede">
+                The check above reads one document. These read the files and headers around it —
+                the ones that decide whether the page gets indexed at all.
+              </p>
+            </div>
+            <Link href="/tools/" className="btn btn--ghost btn--sm">
+              All checks →
+            </Link>
+          </div>
+
+          <ul className="check-list">
+            {KINDS.map((kind, index) => {
+              const item = KIND_META[kind];
+              return (
+                <li key={kind}>
+                  <span className="check-list__num">{String(index + 1).padStart(2, '0')}</span>
+                  <Link className="check-list__name" href={`/check/${kind}/`}>
+                    {item.nav}
+                  </Link>
+                  <span className="check-list__note">{item.lead}</span>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>

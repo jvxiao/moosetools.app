@@ -4,6 +4,9 @@ import { notFound } from 'next/navigation';
 import { Inspector } from '@/components/Inspector';
 import { KINDS, KIND_META, metaFor } from '@/lib/inspect';
 import type { Kind } from '@/lib/inspect/core';
+import { GUIDES } from '@/lib/inspect/guides';
+import { KIND_SEO } from '@/lib/inspect/seo';
+import { JsonLd, breadcrumb, pageMeta } from '@/lib/seo';
 
 export const dynamicParams = false;
 
@@ -18,19 +21,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { kind } = await params;
   const meta = KIND_META[kind as Kind];
-  if (!meta) return {};
+  const seo = KIND_SEO[kind as Kind];
+  if (!meta || !seo) return {};
 
-  return {
-    title: `${meta.name} — free, no signup`,
-    description: `${meta.lead} Runs in seconds against the live site.`,
-    alternates: { canonical: `/check/${meta.kind}/` },
-    openGraph: {
-      title: `${meta.name} — MooseTools`,
-      description: meta.lead,
-      url: `/check/${meta.kind}/`,
-      type: 'website',
-    },
-  };
+  return pageMeta({
+    title: seo.title,
+    description: seo.description,
+    path: `/check/${meta.kind}/`,
+    image: `/og/${meta.kind}.png`,
+    ogTitle: meta.h1,
+  });
 }
 
 export default async function CheckPage({ params }: { params: Promise<{ kind: string }> }) {
@@ -38,6 +38,7 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
   if (!KINDS.includes(kind as Kind)) notFound();
 
   const meta = metaFor(kind);
+  const guide = GUIDES[meta.kind];
   const others = KINDS.filter((item) => item !== meta.kind).map((item) => KIND_META[item]);
 
   return (
@@ -94,6 +95,78 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
         </div>
       </section>
 
+      {/* ------------------------------------------------------- check by hand */}
+      <section className="section section--tight">
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">Or do it yourself</span>
+              <h2 className="h2">How to check this without us</h2>
+              <p className="lede">
+                Everything below is one command and thirty seconds of reading. If you only need it
+                once, use the command — the tool earns its place by running it on every page, every
+                week.
+              </p>
+            </div>
+          </div>
+
+          <pre className="guide__curl">
+            <code>{guide.curl}</code>
+          </pre>
+
+          <ul className="guide__manual">
+            {guide.manual.map((item, index) => (
+              <li key={item.title}>
+                <span className="guide__num">{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ flags */}
+      <section className="section section--tight">
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">What it reports</span>
+              <h2 className="h2">Everything this check looks for</h2>
+            </div>
+          </div>
+
+          <ul className="guide__flags">
+            {guide.flags.map((flag) => (
+              <li key={flag}>{flag}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ cases */}
+      <section className="section section--tight">
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">Two we see every week</span>
+              <h2 className="h2">How it actually breaks</h2>
+            </div>
+          </div>
+
+          <div className="guide__cases">
+            {guide.cases.map((item) => (
+              <article key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="section section--tight">
         <div className="container">
           <div className="section-head">
@@ -136,6 +209,14 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
           </div>
         </div>
       </section>
+
+      <JsonLd
+        data={breadcrumb([
+          { name: 'Home', path: '/' },
+          { name: 'Checks', path: '/tools/' },
+          { name: KIND_META[meta.kind].nav, path: `/check/${meta.kind}/` },
+        ])}
+      />
     </>
   );
 }

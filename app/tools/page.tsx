@@ -2,12 +2,28 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ToolCard } from '@/components/ToolCard';
 import { toolGroups, allTools, liveTools } from '@/lib/tools';
+import { KINDS, KIND_META } from '@/lib/inspect';
+import { JsonLd, pageMeta } from '@/lib/seo';
+import { site } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: 'All checks and tools',
   description:
     'Every checker on MooseTools: page checks, robots.txt, sitemaps, redirects, hreflang, structured data and social cards. All ten page checks are free, no signup.',
-  alternates: { canonical: '/tools/' },
+  path: '/tools/',
+  image: '/og/tools.png',
+});
+
+const toolListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'MooseTools checks',
+  itemListElement: KINDS.map((kind, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: KIND_META[kind].name,
+    url: `${site.url}/check/${kind}/`,
+  })),
 };
 
 export default function ToolsPage() {
@@ -58,6 +74,7 @@ export default function ToolsPage() {
           </div>
         </div>
       </section>
+      <JsonLd data={toolListSchema} />
     </>
   );
 }

@@ -3,12 +3,14 @@ import type { Metadata } from 'next';
 import { PlanCard } from '@/components/PlanCard';
 import { plans } from '@/lib/plans';
 import { site } from '@/lib/site';
+import { pageMeta } from '@/lib/seo';
+import { KINDS, KIND_META } from '@/lib/inspect';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: `${site.name} — Find what broke before your client does`,
   description: site.description,
-  alternates: { canonical: '/' },
-};
+  path: '/',
+});
 
 const previewIssues = [
   { sev: 'high', label: 'Canonical points to another domain', meta: '3 pages' },
@@ -223,6 +225,40 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ----------------------------------------------------------- six checks */}
+      <section className="section section--tight">
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">Six single checks</span>
+              <h2 className="h2">Or go straight at the thing that broke</h2>
+              <p className="lede">
+                Each one answers a single question in about two seconds, and tells you the line to
+                change. Same engine as the full check, narrower question.
+              </p>
+            </div>
+            <Link href="/tools/" className="btn btn--ghost btn--sm">
+              All checks →
+            </Link>
+          </div>
+
+          <ul className="check-list">
+            {KINDS.map((kind, index) => {
+              const item = KIND_META[kind];
+              return (
+                <li key={kind}>
+                  <span className="check-list__num">{String(index + 1).padStart(2, '0')}</span>
+                  <Link className="check-list__name" href={`/check/${kind}/`}>
+                    {item.nav}
+                  </Link>
+                  <span className="check-list__note">{item.lead}</span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
