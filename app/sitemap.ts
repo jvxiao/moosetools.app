@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { site } from '@/lib/site';
+import { KINDS } from '@/lib/inspect/core';
 import { liveTools, toolHref } from '@/lib/tools';
 
 export const dynamic = 'force-static';
@@ -28,5 +29,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     }));
 
-  return [...staticRoutes, ...toolRoutes];
+  // 六个单点检查页是免费层的入口，优先级和 /tools/ 同级而不是卫星工具
+  const checkRoutes: MetadataRoute.Sitemap = KINDS.map((kind) => ({
+    url: `${site.url}/check/${kind}/`,
+    lastModified: now,
+    changeFrequency: 'monthly' as const,
+    priority: 0.85,
+  }));
+
+  return [...staticRoutes, ...toolRoutes, ...checkRoutes];
 }

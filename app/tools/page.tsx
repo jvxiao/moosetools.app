@@ -18,10 +18,10 @@ export default function ToolsPage() {
           <span className="eyebrow">The toolkit</span>
           <h1 className="page-head__title">One engine, a handful of doors</h1>
           <p className="page-head__sub">
-            {liveTools.length} live today, {allTools.length} on the roadmap. Every checker reads
-            the same HTML and reports into the same crawl, so a fix you find in one shows up in
-            the others. Cards marked &ldquo;Soon&rdquo; are in build — no dead links, no fake
-            launches.
+            {liveTools.length} live today, {allTools.length - liveTools.length} still in build. Every
+            checker reads the same HTML and reports into the same crawl, so a fix you find in one
+            shows up in the others. Cards marked &ldquo;Soon&rdquo; are genuinely being built — no
+            dead links, no fake launches.
           </p>
         </div>
       </section>

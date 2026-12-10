@@ -43,6 +43,9 @@ app/
   globals.css                 design tokens + all component styles (no Tailwind, no CSS-in-JS)
   site-audit/page.tsx         free single-page check
   api/check/route.ts          POST /api/check → JSON audit result (nodejs runtime)
+  api/inspect/[kind]/route.ts GET /api/inspect/<kind>?url= → one single-purpose check
+  check/[kind]/page.tsx       six static pages from generateStaticParams (robots, sitemap,
+                              redirect, hreflang, schema, og)
   tools/page.tsx              check index
   tools/json-formatter/       browser-only JSON tool
   pricing/ about/ changelog/  marketing pages
@@ -51,16 +54,45 @@ app/
 components/
   Nav.tsx Footer.tsx          shell
   SiteAudit.tsx               client component: form, fetch, report rendering
+  Inspector.tsx               client component for the six single-purpose checks
   ToolCard.tsx PlanCard.tsx   shared cards
 lib/
   html.ts                     tolerant HTML extraction (no cheerio, no jsdom)
   rules.ts                    the 10 checks, each with why + fix copy
   score.ts                    health score
   audit.ts                    fetch chain, SSRF guard, link probing, orchestration
+  ratelimit.ts                one shared bucket for /api/check and /api/inspect/*
+  inspect/core.ts             shared types, fetchText (one retry), SSRF normalisation
+  inspect/{robots,sitemap,redirect,hreflang,schema,og}.ts   one file per check
+  inspect/index.ts            orchestration + the copy for each page
   site.ts / tools.ts / plans.ts
 tests/
   engine.test.cjs             plain node asserts, run against compiled lib/*.js
 ```
+
+## The six single-purpose checks
+
+One shape, one renderer. Every inspector returns
+`{ kind, target, headline, headlineLabel, state, findings, facts, steps?, sample?, card? }`,
+so `components/Inspector.tsx` draws all six without branching. `state` is derived, never set:
+any `fail` makes the whole check `fail`, else any `warn` makes it `warn`.
+
+| kind | scope | what it actually reads |
+| --- | --- | --- |
+| `robots` | domain | `https://host/robots.txt` — groups, directives, sitemap line, blocked assets |
+| `sitemap` | domain | `Sitemap:` from robots.txt, else `/sitemap.xml`; parses, then HEADs 8 URLs |
+| `redirect` | page | manual redirect walk, 6 hops max, records every status and destination |
+| `hreflang` | page | `link[rel=alternate][hreflang]` plus the canonical, for the four fatal bugs |
+| `schema` | page | every `application/ld+json` block, walked through `@graph` |
+| `og` | page | `og:*` / `twitter:*`, then downloads the image to read its real dimensions |
+
+Two things worth knowing before editing them:
+
+- The OG image dimension reader parses PNG / JPEG SOF0 / GIF / WebP headers by hand
+  (`imageSize` in `lib/inspect/og.ts`). No `sharp`, no image decoding, ~40 lines.
+- `fetchText` retries once on a network error *and* once on a timeout. Without it, a
+  flaky TLS handshake surfaced as `fetch-failed` and looked like the site being down.
+  Total budget still fits inside `maxDuration = 30`.
 
 ## How the checker works
 

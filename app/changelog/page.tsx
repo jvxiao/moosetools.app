@@ -8,19 +8,34 @@ export const metadata: Metadata = {
 
 const entries = [
   {
+    date: '2026-12-10',
+    title: 'Six single-purpose checkers',
+    body: 'robots.txt, sitemap, redirect chain, hreflang, structured data and link preview. Each one is a page you can paste a URL into and get a verdict with the fix written out — no signup, no email wall.',
+  },
+  {
+    date: '2026-12-10',
+    title: 'Narrowed the product',
+    body: 'Twelve tools went down to one engine and six checkers. The blog post version: general-purpose developer tools are a traffic business, and this is not one. Page checks for people who ship sites for someone else are a trust business, and that is the one worth being in.',
+  },
+  {
+    date: '2026-12-09',
+    title: 'Free page check',
+    body: 'Ten checks on any URL, a health score that is printed with its own formula, and the exact line to change for each finding. Free forever on one page, which is the only part that costs nothing to run.',
+  },
+  {
+    date: '2026-12-09',
+    title: 'Next.js 15.5.29',
+    body: 'Upgraded off 15.4.x after Vercel started refusing builds on CVE-2025-66478. No behaviour change, one fewer thing to explain in a security review.',
+  },
+  {
     date: '2026-12-06',
     title: 'Site goes live',
-    body: 'Landing page, pricing, and the first working tool: a JSON formatter and validator with exact error positions. Static export, no server on the read path.',
+    body: 'Landing page, pricing, and the first working tool: a JSON formatter and validator with exact error positions.',
   },
   {
     date: '2026-12-06',
     title: 'Design system, v1',
-    body: 'Dark single-theme UI, one accent colour, one monospace stack. Deliberately boring: the tools should be the interesting part.',
-  },
-  {
-    date: '2026-12-05',
-    title: 'Roadmap published',
-    body: 'Thirteen tools listed, one live. Everything marked "Soon" is genuinely in build — we would rather show an empty card than a 404 with a promise on it.',
+    body: 'Dark single-theme UI, one accent colour, one monospace stack. Deliberately boring: the checks should be the interesting part.',
   },
 ];
 

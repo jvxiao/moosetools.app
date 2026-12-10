@@ -2,6 +2,13 @@ const { parseHtml } = require('../.tmp-audit/html.js');
 const { runRules } = require('../.tmp-audit/rules.js');
 const { scoreIssues } = require('../.tmp-audit/score.js');
 
+const { parseRobots, analyseRobots } = require('../.tmp-audit/inspect/robots.js');
+const { parseSitemap, analyseSitemap } = require('../.tmp-audit/inspect/sitemap.js');
+const { analyseChain } = require('../.tmp-audit/inspect/redirect.js');
+const { analyseHreflang } = require('../.tmp-audit/inspect/hreflang.js');
+const { analyseJsonLd } = require('../.tmp-audit/inspect/schema.js');
+const { analyseOg, extractOg, imageSize } = require('../.tmp-audit/inspect/og.js');
+
 let pass = 0;
 let fail = 0;
 
@@ -227,6 +234,336 @@ check('same rule capped at three hits', () => {
   const result = scoreIssues(many);
   eq(result.score, 93, 'score');
   eq(result.counts.low, 6, 'raw count still reported');
+});
+
+// ── robots.txt ──────────────────────────────────────────────────────────
+
+check('robots: two user-agent blocks make two groups', () => {
+  const parsed = parseRobots(
+    ['User-agent: *', 'Disallow: /admin', '', 'User-agent: GPTBot', 'Disallow: /'].join('\n')
+  );
+  eq(parsed.groups.length, 2, 'groups');
+  eq(parsed.groups[0].agents[0], '*', 'first agent');
+  eq(parsed.groups[1].rules.length, 1, 'second group rules');
+});
+
+check('robots: consecutive user-agent lines share one group', () => {
+  const parsed = parseRobots(
+    ['User-agent: a', 'User-agent: b', 'Disallow: /x'].join('\n')
+  );
+  eq(parsed.groups.length, 1, 'groups');
+  eq(parsed.groups[0].agents.join(','), 'a,b', 'agents');
+  eq(parsed.groups[0].rules.length, 1, 'rules');
+});
+
+check('robots: comments stripped, sitemap collected', () => {
+  const parsed = parseRobots(
+    ['# hello', 'User-agent: * # inline', 'Disallow: /tmp # why', 'Sitemap: https://x.test/s.xml'].join(
+      '\n'
+    )
+  );
+  eq(parsed.sitemaps.length, 1, 'sitemaps');
+  eq(parsed.groups[0].rules[0].path, '/tmp', 'rule path');
+});
+
+check('robots: empty Disallow is not a rule', () => {
+  const parsed = parseRobots(['User-agent: *', 'Disallow:'].join('\n'));
+  eq(parsed.groups[0].rules.length, 0, 'rules');
+});
+
+check('robots: blanket disallow is a fail', () => {
+  const findings = analyseRobots(
+    parseRobots(['User-agent: *', 'Disallow: /', 'Sitemap: https://x.test/s.xml'].join('\n'))
+  );
+  ok(findings.some((f) => f.level === 'fail'), 'expected a fail');
+});
+
+check('robots: blocked css is a warn', () => {
+  const findings = analyseRobots(
+    parseRobots(['User-agent: *', 'Disallow: /*.css', 'Sitemap: https://x.test/s.xml'].join('\n'))
+  );
+  const hit = findings.find((f) => f.label.includes('render-blocking'));
+  ok(hit, 'expected render-blocking finding');
+  eq(hit.level, 'warn', 'level');
+});
+
+check('robots: missing sitemap warns', () => {
+  const findings = analyseRobots(parseRobots(['User-agent: *', 'Disallow: /admin'].join('\n')));
+  ok(
+    findings.some((f) => f.label.includes('Sitemap')),
+    'expected sitemap warning'
+  );
+});
+
+// ── sitemap ─────────────────────────────────────────────────────────────
+
+check('sitemap: urlset parses loc and lastmod', () => {
+  const parsed = parseSitemap(
+    `<urlset><url><loc>https://x.test/a</loc><lastmod>2026-01-02</lastmod></url>` +
+      `<url><loc>https://x.test/b</loc></url></urlset>`
+  );
+  eq(parsed.isIndex, false, 'isIndex');
+  eq(parsed.urls.length, 2, 'urls');
+  eq(parsed.urls[0].lastmod, '2026-01-02', 'lastmod');
+  eq(parsed.urls[1].lastmod, null, 'missing lastmod');
+});
+
+check('sitemap: index exposes children', () => {
+  const parsed = parseSitemap(
+    `<sitemapindex><sitemap><loc>https://x.test/1.xml</loc></sitemap></sitemapindex>`
+  );
+  eq(parsed.isIndex, true, 'isIndex');
+  eq(parsed.children.length, 1, 'children');
+});
+
+check('sitemap: foreign host is a fail', () => {
+  const parsed = parseSitemap(`<urlset><url><loc>https://other.test/a</loc></url></urlset>`);
+  const findings = analyseSitemap(parsed, 'x.test');
+  ok(findings.some((f) => f.level === 'fail'), 'expected fail');
+});
+
+check('sitemap: no lastmod warns', () => {
+  const parsed = parseSitemap(`<urlset><url><loc>https://x.test/a</loc></url></urlset>`);
+  const findings = analyseSitemap(parsed, 'x.test');
+  ok(findings.some((f) => f.label.includes('lastmod')), 'expected lastmod warn');
+});
+
+check('sitemap: clean urlset produces no findings', () => {
+  const parsed = parseSitemap(
+    `<urlset><url><loc>https://x.test/a</loc><lastmod>2026-01-01</lastmod></url></urlset>`
+  );
+  eq(analyseSitemap(parsed, 'x.test').length, 0, 'findings');
+});
+
+// ── redirect ────────────────────────────────────────────────────────────
+
+check('redirect: single http→https hop is clean', () => {
+  const findings = analyseChain(
+    [
+      { url: 'http://x.test/', status: 301, location: 'https://x.test/', ms: 12 },
+      { url: 'https://x.test/', status: 200, location: null, ms: 40 },
+    ],
+    'http://x.test/'
+  );
+  ok(!findings.some((f) => f.level === 'fail'), 'no fail');
+  ok(findings.some((f) => f.label.includes('HTTPS')), 'https upgrade noted');
+  ok(!findings.some((f) => f.label.includes('hops')), 'one hop is not a chain');
+});
+
+check('redirect: three hops warn', () => {
+  const findings = analyseChain(
+    [
+      { url: 'https://x.test/a', status: 301, location: 'https://x.test/b', ms: 1 },
+      { url: 'https://x.test/b', status: 301, location: 'https://x.test/c', ms: 1 },
+      { url: 'https://x.test/c', status: 301, location: 'https://x.test/d', ms: 1 },
+      { url: 'https://x.test/d', status: 200, location: null, ms: 1 },
+    ],
+    'https://x.test/a'
+  );
+  ok(findings.some((f) => f.label.includes('hops')), 'expected hop warn');
+});
+
+check('redirect: 404 at the end is a fail', () => {
+  const findings = analyseChain(
+    [
+      { url: 'https://x.test/a', status: 301, location: 'https://x.test/b', ms: 1 },
+      { url: 'https://x.test/b', status: 404, location: null, ms: 1 },
+    ],
+    'https://x.test/a'
+  );
+  ok(findings.some((f) => f.level === 'fail' && f.label.includes('404')), 'expected 404 fail');
+});
+
+check('redirect: 302 on a permanent move warns', () => {
+  const findings = analyseChain(
+    [
+      { url: 'https://x.test/a', status: 302, location: 'https://x.test/b', ms: 1 },
+      { url: 'https://x.test/b', status: 200, location: null, ms: 1 },
+    ],
+    'https://x.test/a'
+  );
+  ok(findings.some((f) => f.label.includes('Temporary')), 'expected 302 warn');
+});
+
+// ── hreflang ────────────────────────────────────────────────────────────
+
+check('hreflang: no tags is not a problem', () => {
+  const findings = analyseHreflang([], 'https://x.test/', null);
+  eq(findings.length, 1, 'one note');
+  eq(findings[0].level, 'good', 'level');
+});
+
+check('hreflang: missing self-reference is a fail', () => {
+  const findings = analyseHreflang(
+    [
+      { lang: 'en', href: 'https://x.test/en' },
+      { lang: 'fr', href: 'https://x.test/fr' },
+      { lang: 'x-default', href: 'https://x.test/' },
+    ],
+    'https://x.test/de',
+    null
+  );
+  ok(
+    findings.some((f) => f.level === 'fail' && f.label.includes('self-referencing')),
+    'expected self-reference fail'
+  );
+});
+
+check('hreflang: a correct cluster has no fail', () => {
+  const findings = analyseHreflang(
+    [
+      { lang: 'en', href: 'https://x.test/en' },
+      { lang: 'fr', href: 'https://x.test/fr' },
+      { lang: 'x-default', href: 'https://x.test/en' },
+    ],
+    'https://x.test/en',
+    'https://x.test/en'
+  );
+  ok(!findings.some((f) => f.level === 'fail'), 'no fail');
+});
+
+check('hreflang: malformed code is a fail', () => {
+  const findings = analyseHreflang(
+    [
+      { lang: 'english', href: 'https://x.test/en' },
+      { lang: 'fr', href: 'https://x.test/fr' },
+      { lang: 'x-default', href: 'https://x.test/en' },
+    ],
+    'https://x.test/en',
+    null
+  );
+  ok(findings.some((f) => f.level === 'fail' && f.label.includes('malformed')), 'expected fail');
+});
+
+check('hreflang: canonical outside the cluster is a fail', () => {
+  const findings = analyseHreflang(
+    [
+      { lang: 'en', href: 'https://x.test/en' },
+      { lang: 'fr', href: 'https://x.test/fr' },
+      { lang: 'x-default', href: 'https://x.test/en' },
+    ],
+    'https://x.test/en',
+    'https://x.test/other'
+  );
+  ok(findings.some((f) => f.level === 'fail' && f.label.includes('Canonical')), 'expected fail');
+});
+
+// ── schema ──────────────────────────────────────────────────────────────
+
+check('schema: broken JSON is a fail', () => {
+  const scan = analyseJsonLd([{ raw: '{"@type": ', ok: false, error: 'Unexpected end' }]);
+  ok(scan.findings.some((f) => f.level === 'fail'), 'expected fail');
+});
+
+check('schema: product without offers is a fail', () => {
+  const scan = analyseJsonLd([
+    { raw: JSON.stringify({ '@type': 'Product', name: 'Hat' }), ok: true },
+  ]);
+  ok(
+    scan.findings.some((f) => f.level === 'fail' && f.label.includes('offers')),
+    'expected offers fail'
+  );
+});
+
+check('schema: organization plus website is quiet', () => {
+  const scan = analyseJsonLd([
+    {
+      raw: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [{ '@type': 'Organization', name: 'X' }, { '@type': 'WebSite', name: 'X' }],
+      }),
+      ok: true,
+    },
+  ]);
+  ok(scan.types.includes('Organization'), 'types');
+  ok(scan.types.includes('WebSite'), 'types');
+  ok(!scan.findings.some((f) => f.level === 'fail'), 'no fail');
+});
+
+check('schema: faqpage is flagged as retired', () => {
+  const scan = analyseJsonLd([{ raw: JSON.stringify({ '@type': 'FAQPage' }), ok: true }]);
+  ok(scan.findings.some((f) => f.label.includes('FAQPage')), 'expected faq note');
+});
+
+// ── og ──────────────────────────────────────────────────────────────────
+
+function pngHeader(width, height) {
+  const buffer = Buffer.alloc(32);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(buffer, 0);
+  buffer.writeUInt32BE(width, 16);
+  buffer.writeUInt32BE(height, 20);
+  return new Uint8Array(buffer);
+}
+
+function jpegHeader(width, height) {
+  const buffer = Buffer.alloc(24);
+  buffer[0] = 0xff;
+  buffer[1] = 0xd8;
+  buffer[2] = 0xff;
+  buffer[3] = 0xc0;
+  buffer[4] = 0;
+  buffer[5] = 17;
+  buffer[6] = 8;
+  buffer.writeUInt16BE(height, 7);
+  buffer.writeUInt16BE(width, 9);
+  return new Uint8Array(buffer);
+}
+
+check('image: png dimensions read from the header', () => {
+  const size = imageSize(pngHeader(1200, 630));
+  eq(size.width, 1200, 'width');
+  eq(size.height, 630, 'height');
+  eq(size.type, 'PNG', 'type');
+});
+
+check('image: jpeg dimensions read from SOF0', () => {
+  const size = imageSize(jpegHeader(800, 400));
+  eq(size.width, 800, 'width');
+  eq(size.height, 400, 'height');
+  eq(size.type, 'JPEG', 'type');
+});
+
+check('og: tags are extracted by property and name', () => {
+  const tags = extractOg(
+    `<meta property="og:title" content="T"><meta name="twitter:card" content="summary">` +
+      `<meta property="og:image" content="https://x.test/a.png">`
+  );
+  eq(tags['og:title'], 'T', 'og:title');
+  eq(tags['twitter:card'], 'summary', 'twitter:card');
+  eq(tags['og:image'], 'https://x.test/a.png', 'og:image');
+});
+
+check('og: relative image path is a fail', () => {
+  const tags = { 'og:title': 'T', 'og:image': '/a.png' };
+  const findings = analyseOg(tags, {
+    pageUrl: 'https://x.test/',
+    canonical: null,
+    image: null,
+    imageUrl: 'https://x.test/a.png',
+  });
+  ok(
+    findings.some((f) => f.level === 'fail' && f.label.includes('relative')),
+    'expected relative fail'
+  );
+});
+
+check('og: a complete set is clean', () => {
+  const tags = {
+    'og:title': 'Site audit for freelancers',
+    'og:description': 'Run ten checks on any page and hand the client something they can act on.',
+    'og:image': 'https://x.test/card.png',
+    'og:site_name': 'MooseTools',
+    'og:url': 'https://x.test/',
+    'og:type': 'website',
+    'twitter:card': 'summary_large_image',
+  };
+  const findings = analyseOg(tags, {
+    pageUrl: 'https://x.test/',
+    canonical: 'https://x.test/',
+    image: { width: 1200, height: 630, bytes: 180_000, type: 'PNG' },
+    imageUrl: 'https://x.test/card.png',
+  });
+  ok(!findings.some((f) => f.level === 'fail' || f.level === 'warn'), 'no warn, no fail');
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);
