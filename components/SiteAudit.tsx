@@ -1,0 +1,253 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { AuditResult } from '@/lib/audit';
+import type { Issue, Severity } from '@/lib/rules';
+
+type State =
+  | { phase: 'idle' }
+  | { phase: 'loading' }
+  | { phase: 'done'; result: AuditResult }
+  | { phase: 'error'; message: string; code: string };
+
+const ORDER: Severity[] = ['high', 'medium', 'low'];
+
+const SEVERITY_TEXT: Record<Severity, string> = {
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low',
+};
+
+function IssueRow({ issue }: { issue: Issue }) {
+  return (
+    <details className={`issue issue--${issue.severity}`}>
+      <summary className="issue__summary">
+        <span className={`sev sev--${issue.severity}`}>{SEVERITY_TEXT[issue.severity]}</span>
+        <span className="issue__label">{issue.label}</span>
+        <span className="issue__detail">{issue.detail}</span>
+        <span className="issue__toggle" aria-hidden="true" />
+      </summary>
+      <div className="issue__body">
+        <div>
+          <span className="issue__kicker">Why it matters</span>
+          <p>{issue.why}</p>
+        </div>
+        <div>
+          <span className="issue__kicker">How to fix</span>
+          <p>{issue.fix}</p>
+        </div>
+        {issue.examples && issue.examples.length > 0 && (
+          <div>
+            <span className="issue__kicker">Examples</span>
+            <ul className="issue__examples">
+              {issue.examples.map((example) => (
+                <li key={example}>
+                  <code>{example}</code>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </details>
+  );
+}
+
+export function SiteAudit() {
+  const [url, setUrl] = useState('');
+  const [state, setState] = useState<State>({ phase: 'idle' });
+  const inputRef = useRef<HTMLInputElement>(null);
+  const started = useRef(false);
+
+  const run = useCallback(async (target: string) => {
+    if (!target.trim()) {
+      inputRef.current?.focus();
+      return;
+    }
+    setState({ phase: 'loading' });
+    try {
+      const res = await fetch('/api/check', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ url: target }),
+      });
+      const payload = (await res.json()) as
+        | AuditResult
+        | { ok: false; error: string; code: string };
+
+      if (!res.ok || !('ok' in payload) || payload.ok !== true) {
+        const failed = payload as { error?: string; code?: string };
+        setState({
+          phase: 'error',
+          message: failed.error ?? 'The check failed.',
+          code: failed.code ?? 'unknown',
+        });
+        return;
+      }
+
+      setState({ phase: 'done', result: payload });
+      window.history.replaceState(null, '', `?url=${encodeURIComponent(target)}`);
+    } catch {
+      setState({
+        phase: 'error',
+        message: 'Could not reach the checker. Check your connection and try again.',
+        code: 'network',
+      });
+    }
+  }, []);
+
+  // 支持 /site-audit/?url=example.com 直接出结果，方便从其他页面和内链跳过来
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const param = new URLSearchParams(window.location.search).get('url');
+    if (param) {
+      setUrl(param);
+      void run(param);
+    }
+  }, [run]);
+
+  const result = state.phase === 'done' ? state.result : null;
+
+  return (
+    <div className="audit">
+      <form
+        className="audit__form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void run(url);
+        }}
+      >
+        <label className="sr-only" htmlFor="audit-url">
+          Page URL
+        </label>
+        <input
+          id="audit-url"
+          ref={inputRef}
+          className="audit__input"
+          type="text"
+          inputMode="url"
+          autoComplete="url"
+          spellCheck={false}
+          placeholder="yourclient.com/services"
+          value={url}
+          onChange={(event) => setUrl(event.target.value)}
+        />
+        <button className="btn btn--primary" type="submit" disabled={state.phase === 'loading'}>
+          {state.phase === 'loading' ? 'Checking…' : 'Check this page'}
+        </button>
+      </form>
+
+      <p className="audit__note">
+        No signup. 10 checks per page. The whole site on a schedule is a paid feature — one page is
+        always free.
+      </p>
+
+      {state.phase === 'loading' && (
+        <div className="audit__loading">
+          <span className="audit__spinner" aria-hidden="true" />
+          Fetching the page and probing internal links…
+        </div>
+      )}
+
+      {state.phase === 'error' && (
+        <div className="tool-error">
+          <strong>{state.code}</strong> — {state.message}
+        </div>
+      )}
+
+      {result && (
+        <div className="report">
+          <div className="report__head">
+            <div>
+              <span className="eyebrow">Result</span>
+              <h2 className="report__host">{result.host}</h2>
+              <p className="report__meta">
+                HTTP {result.status} · {Math.round(result.bytes / 1024)} KB ·{' '}
+                {result.ms} ms · checked{' '}
+                {new Date(result.fetchedAt).toLocaleString('en-US', {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })}
+              </p>
+            </div>
+
+            <div className={`score score--${result.grade.toLowerCase().replace(' ', '-')}`}>
+              <span className="score__num">{result.score}</span>
+              <span className="score__grade">{result.grade}</span>
+            </div>
+          </div>
+
+          <div className="report__counts">
+            <span>
+              <b>{result.counts.high}</b> high
+            </span>
+            <span>
+              <b>{result.counts.medium}</b> medium
+            </span>
+            <span>
+              <b>{result.counts.low}</b> low
+            </span>
+            <span className="report__counts-note">
+              Score = 100 − 2.2 × severity weight, max 3 hits per rule
+            </span>
+          </div>
+
+          <dl className="report__facts">
+            <div>
+              <dt>Title</dt>
+              <dd>{result.summary.title ?? <em>none</em>}</dd>
+            </div>
+            <div>
+              <dt>Canonical</dt>
+              <dd className="mono">{result.summary.canonical ?? '—'}</dd>
+            </div>
+            <div>
+              <dt>H1</dt>
+              <dd>{result.summary.h1.length ? result.summary.h1.join(' · ') : <em>none</em>}</dd>
+            </div>
+            <div>
+              <dt>Crawled</dt>
+              <dd>
+                1 page · {result.summary.linksChecked} internal links ·{' '}
+                {result.summary.images} images · {result.summary.words} words
+              </dd>
+            </div>
+          </dl>
+
+          {result.issues.length === 0 ? (
+            <div className="report__clean">
+              Nothing on the list fired. That is rare — usually it means this page is genuinely
+              tidy.
+            </div>
+          ) : (
+            ORDER.map((severity) => {
+              const group = result.issues.filter((issue) => issue.severity === severity);
+              if (group.length === 0) return null;
+              return (
+                <section className="report__group" key={severity}>
+                  <h3 className="report__group-title">
+                    {SEVERITY_TEXT[severity]} <span>{group.length}</span>
+                  </h3>
+                  {group.map((issue) => (
+                    <IssueRow issue={issue} key={`${issue.id}-${issue.label}`} />
+                  ))}
+                </section>
+              );
+            })
+          )}
+
+          <div className="report__foot">
+            <p>
+              This is one page. The paid plan crawls the whole site, re-runs on a schedule, and
+              emails a white-label PDF to your client.
+            </p>
+            <a className="btn btn--ghost btn--sm" href="/pricing/">
+              See what the full crawl adds →
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

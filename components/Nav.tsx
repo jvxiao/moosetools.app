@@ -45,11 +45,11 @@ export function Nav() {
         </nav>
 
         <div className="nav__actions">
-          <Link href="/tools/" className="btn btn--ghost btn--sm">
-            Open a tool
+          <Link href="/site-audit/" className="btn btn--ghost btn--sm">
+            Check a page
           </Link>
           <Link href="/pricing/" className="btn btn--primary btn--sm">
-            Go Pro
+            Pricing
           </Link>
         </div>
       </div>

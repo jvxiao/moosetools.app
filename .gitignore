@@ -8,6 +8,9 @@
 /out/
 next-env.d.ts
 
+# compiled test output
+/.tmp-audit/
+
 # production
 /build
 

@@ -42,8 +42,8 @@ export default function TermsPage() {
           <h2>3. Acceptable use</h2>
           <ul>
             <li>Do not use the service to break the law, infringe rights, or process data you are not entitled to process.</li>
-            <li>Do not point the webhook tester or batch runner at systems you do not control or have permission to test.</li>
-            <li>Do not attempt to overload, scrape at volume, or circumvent rate limits on server-side tools.</li>
+            <li>Do not point the checker or a crawl at domains you do not own or have written permission to audit. Full-site crawls require domain verification for exactly this reason.</li>
+            <li>Do not attempt to overload the service, crawl at volume, or circumvent rate limits. Free checks are limited to 30 per hour per address.</li>
             <li>Do not resell the service as a white-label product without a written agreement.</li>
           </ul>
           <p>
@@ -61,10 +61,11 @@ export default function TermsPage() {
 
           <h2>5. Availability</h2>
           <p>
-            Free browser tools are served as static files and are expected to be highly
-            available. Server-side features depend on infrastructure we do not fully control and
-            are provided without an uptime guarantee on the free tier. Pro subscribers get the
-            monitoring tool precisely because we do not want to promise a number we cannot keep.
+            Free page checks run on demand and are expected to be highly available. Scheduled
+            crawls depend on infrastructure we do not fully control — the target site, the network
+            between us, and our queue. They are provided without a formal uptime guarantee. If a
+            crawl fails we retry it once and tell you in the app rather than silently skipping a
+            week.
           </p>
 
           <h2>6. No warranty</h2>

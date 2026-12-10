@@ -1,10 +1,12 @@
 {
   "name": "moosetools",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "start": "next start",
+    "test:engine": "tsc lib/html.ts lib/rules.ts lib/score.ts --outDir .tmp-audit --module commonjs --target es2022 --moduleResolution node --skipLibCheck --esModuleInterop && node tests/engine.test.cjs",
     "preview": "npx serve@latest out"
   },
   "dependencies": {

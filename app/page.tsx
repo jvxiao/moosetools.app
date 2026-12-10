@@ -1,25 +1,38 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ToolCard } from '@/components/ToolCard';
 import { PlanCard } from '@/components/PlanCard';
-import { toolGroups, allTools, liveTools } from '@/lib/tools';
 import { plans } from '@/lib/plans';
 import { site } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: `${site.name} — Sturdy Developer Tools, No Bloat`,
+  title: `${site.name} — Find what broke before your client does`,
   description: site.description,
   alternates: { canonical: '/' },
 };
 
-const previewGroups = toolGroups.slice(0, 3);
+const previewIssues = [
+  { sev: 'high', label: 'Canonical points to another domain', meta: '3 pages' },
+  { sev: 'high', label: 'Broken internal links', meta: '2 links' },
+  { sev: 'medium', label: 'Redirect chain', meta: '2 hops' },
+  { sev: 'low', label: 'Images without alt', meta: '7 images' },
+] as const;
 
-const logRows = [
-  { method: 'POST', path: '/hooks/9f3a · stripe', meta: '200 · 42ms' },
-  { method: 'POST', path: '/hooks/9f3a · github', meta: '200 · 38ms' },
-  { method: 'GET', path: '/hooks/9f3a · verify', meta: '200 · 11ms' },
-  { method: 'POST', path: '/hooks/9f3a · shopify', meta: '200 · 57ms' },
-  { method: 'POST', path: '/hooks/9f3a · clerk', meta: '200 · 24ms' },
+const steps = [
+  {
+    num: '01',
+    title: 'Paste a URL',
+    text: 'No account, no email, no credit card. The page gets fetched and read the way a crawler reads it — the HTML the server actually sends.',
+  },
+  {
+    num: '02',
+    title: 'Get a list, not a dashboard',
+    text: 'Ten checks, a score out of 100, and two sentences per finding: why it matters, and what to change. Internal links get probed, so dead ends show up.',
+  },
+  {
+    num: '03',
+    title: 'Fix it, or put it on a schedule',
+    text: 'One page is always free. When the site is bigger than one page, the paid plan crawls it weekly, compares against last week, and emails a PDF you can forward.',
+  },
 ];
 
 const principles = [
@@ -30,41 +43,45 @@ const principles = [
   },
   {
     num: '02',
-    title: 'No forced signup',
-    text: 'Core tools work the moment the page renders. An account only buys cloud features.',
+    title: 'One page is free, forever',
+    text: 'The paywall sits at site size, not at feature count. Everything you can check about a single page stays free.',
   },
   {
     num: '03',
     title: 'No bloat',
-    text: 'One page, one job. We would rather ship eight sharp tools than eighty half-finished ones.',
+    text: 'One engine, eight sharp checks, no dashboard to learn. We would rather ship three things that work than thirty that almost do.',
   },
   {
     num: '04',
     title: 'No dark patterns',
-    text: 'Cancel Pro in two clicks. Export your data whenever you want. 14-day refund, no questions.',
+    text: 'Cancel in two clicks. Export everything as CSV. 14-day refund, no exit survey.',
   },
 ];
 
 const faqs = [
   {
     q: 'Do I need an account?',
-    a: 'No. Every core tool works without signing up. An account is only needed for cloud sync, saved templates and uptime monitoring.',
+    a: 'Not for the page check. Paste a URL and it runs. An account only exists for scheduled crawls, history, and reports — the parts that need something to remember you.',
   },
   {
-    q: 'Is my data uploaded to your servers?',
-    a: 'For browser-based tools, no — processing happens locally in your tab. Tools that genuinely need a server (webhook tester, uptime monitor, batch runner) say so on the tool page, and we retain payloads only as long as needed to serve you.',
+    q: 'What exactly does the free check look at?',
+    a: 'Ten things on one page: title, meta description, headings, canonical, robots noindex, image alt text, broken internal links, redirect chains, mixed content, and whether JSON-LD parses. Plus a score and a written fix for each finding.',
   },
   {
-    q: 'Why the .app domain?',
-    a: 'Because we build tools for people who ship apps and APIs. It is also a hard guarantee: .app is on the HSTS preload list, so browsers refuse to load it over plain HTTP. No downgrade attacks, no insecure staging surprise.',
+    q: 'Why does the free tier stop at one page?',
+    a: 'Because crawling a whole site is the product, and giving it away removes the only reason to pay. Free is enough to find out whether the tool is worth your time; paid is for doing it every week without thinking about it.',
   },
   {
-    q: 'Can I use the free tools commercially?',
-    a: 'Yes, including in paid client work. Whatever you produce with a tool is yours — we claim no rights over your input or output.',
+    q: 'Does it render JavaScript?',
+    a: 'No. It reads the HTML the server sends. That covers traditional sites, server-rendered React, and most WordPress and Shopify setups. If your content only appears after client-side hydration, the checker will not see it — and neither will a fair number of crawlers.',
   },
   {
-    q: 'How do I cancel Pro?',
-    a: 'From the billing page, in two clicks. Access continues until the end of the period you already paid for, and you can export everything before it lapses.',
+    q: 'Do you keep what I paste?',
+    a: 'Free checks are not stored as projects. Requests are logged for abuse prevention only. Full-site crawls require you to prove you own the domain — DNS record or a file in the root — before anything gets crawled.',
+  },
+  {
+    q: 'Can I use this in paid client work?',
+    a: 'Yes, including reselling the reports. On Agency, remove our logo and put yours on it. We claim no rights over what you produce.',
   },
 ];
 
@@ -85,33 +102,34 @@ export default function HomePage() {
       <section className="hero">
         <div className="container hero__grid">
           <div>
-            <span className="eyebrow">Free tools · no signup</span>
+            <span className="eyebrow">Free page check · no signup</span>
 
             <h1 className="hero__title">
-              Sturdy developer tools
+              Check the page.
               <br />
-              No bloat. <em>No ads.</em>
+              <em>Keep the client.</em>
             </h1>
 
             <p className="hero__sub">
-              A fast, ad-free toolkit for everyday development work — JSON, webhooks, SVG,
-              regex and more. Everything runs in your browser, and nothing important ever
-              asks you to create an account first.
+              Ten checks on any URL, free and without an account — title, canonical, noindex,
+              broken links, redirect chains, broken structured data. When you want the whole site
+              watched every week, with a diff and a report you can put your name on, that is $19
+              a month.
             </p>
 
             <div className="hero__cta">
-              <Link href="/tools/" className="btn btn--primary">
-                Start using free tools
+              <Link href="/site-audit/" className="btn btn--primary">
+                Check a page — free
               </Link>
               <Link href="/pricing/" className="btn btn--ghost">
-                See Pro plans
+                See the paid plan
               </Link>
             </div>
 
             <div className="hero__trust">
-              <span>Free forever for core tools</span>
-              <span>No tracking scripts</span>
-              <span>{allTools.length} tools, {liveTools.length} live today</span>
+              <span>10 checks per page</span>
+              <span>No account needed</span>
+              <span>Results in about two seconds</span>
             </div>
           </div>
 
@@ -122,68 +140,89 @@ export default function HomePage() {
                 <i />
                 <i />
               </div>
-              <span className="panel__title">webhook-tester</span>
-              <span className="panel__badge">Preview</span>
+              <span className="panel__title">client-site.com</span>
+              <span className="panel__badge">80 · Needs work</span>
             </div>
 
             <div className="panel__body">
-              {logRows.map((row) => (
-                <div className="log-row" key={row.path}>
-                  <span
-                    className={`log-row__method ${
-                      row.method === 'POST' ? 'log-row__method--post' : 'log-row__method--get'
-                    }`}
-                  >
-                    {row.method}
-                  </span>
-                  <span className="log-row__path">{row.path}</span>
-                  <span className="log-row__meta">
-                    <span className="log-row__code">{row.meta.split(' · ')[0]}</span>
-                    {' · '}
-                    {row.meta.split(' · ')[1]}
-                  </span>
+              {previewIssues.map((issue) => (
+                <div className="log-row" key={issue.label}>
+                  <span className={`sev sev--${issue.sev}`}>{issue.sev}</span>
+                  <span className="log-row__path">{issue.label}</span>
+                  <span className="log-row__meta">{issue.meta}</span>
                 </div>
               ))}
             </div>
 
             <div className="panel__foot">
-              <span>incoming from</span>
-              <code>POST https://in.moosetools.app/9f3a</code>
+              <span>crawled 42 pages</span>
+              <code>3 new since last week</code>
             </div>
           </div>
         </div>
       </section>
 
-      {/* --------------------------------------------------------------- tools */}
-      <section className="section" id="tools">
+      {/* --------------------------------------------------------------- steps */}
+      <section className="section" id="how">
         <div className="container">
           <div className="section-head">
             <div>
-              <span className="eyebrow">The toolkit</span>
-              <h2 className="h2">What&apos;s inside</h2>
+              <span className="eyebrow">How it works</span>
+              <h2 className="h2">Three steps, no dashboard</h2>
               <p className="lede">
-                Each tool gets its own page, its own keyboard shortcuts and its own reason to
-                exist. Nothing is bundled into a dashboard you have to learn.
+                The tool is built for people who hand a site to a client and then get the email
+                three weeks later asking why nothing shows up on Google.
               </p>
             </div>
-            <Link href="/tools/" className="btn btn--ghost btn--sm">
-              All {allTools.length} tools →
+            <Link href="/site-audit/" className="btn btn--ghost btn--sm">
+              Run a check →
             </Link>
           </div>
 
-          {previewGroups.map((group) => (
-            <div className="tool-group" key={group.category}>
-              <div className="tool-group__head">
-                <h3 className="tool-group__title">{group.category}</h3>
-                <span className="tool-group__note">{group.note}</span>
-              </div>
-              <div className="tool-grid">
-                {group.items.map((tool) => (
-                  <ToolCard key={tool.slug} tool={tool} />
-                ))}
-              </div>
+          <ul className="check-list check-list--three">
+            {steps.map((step) => (
+              <li key={step.num}>
+                <span className="check-list__num">{step.num}</span>
+                <span className="check-list__name">{step.title}</span>
+                <span className="check-list__note">{step.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------- free vs paid */}
+      <section className="section">
+        <div className="container">
+          <div className="split">
+            <div className="split__col">
+              <span className="eyebrow">Free, forever</span>
+              <h2 className="h2">One page, unlimited times</h2>
+              <ul className="split__list">
+                <li>Any public URL, no account, no email wall</li>
+                <li>Ten checks plus a score out of 100</li>
+                <li>A permanent, shareable result link</li>
+                <li>The fix written out, not just the problem named</li>
+              </ul>
+              <Link href="/site-audit/" className="btn btn--ghost btn--sm">
+                Check a page
+              </Link>
             </div>
-          ))}
+
+            <div className="split__col split__col--paid">
+              <span className="eyebrow">$19 / month</span>
+              <h2 className="h2">The whole site, on a clock</h2>
+              <ul className="split__list">
+                <li>Up to 500 pages per crawl, 10 sites</li>
+                <li>Re-runs weekly, keeps 90 days of history</li>
+                <li>Diff against last week: new, fixed, still there</li>
+                <li>PDF with your logo, ready to forward</li>
+              </ul>
+              <Link href="/pricing/" className="btn btn--primary btn--sm">
+                See plans
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -194,9 +233,9 @@ export default function HomePage() {
             <span className="eyebrow">Why &ldquo;Moose&rdquo;?</span>
             <h2 className="h2">Carries a lot. Doesn&apos;t need to be told twice.</h2>
             <p className="lede">
-              A moose walks through terrain nothing else handles, and it has been doing that
-              long before anyone wrote a framework for it. That is the bar we hold these tools
-              to — boring, dependable, and still standing on Monday morning.
+              A moose walks through terrain nothing else handles, and it has been doing that long
+              before anyone wrote a framework for it. That is the bar we hold this tool to —
+              boring, dependable, and still standing on Monday morning.
             </p>
             <p className="lede" style={{ marginTop: 18 }}>
               So we set four rules and refuse to break them for growth.
@@ -223,10 +262,10 @@ export default function HomePage() {
           <div className="section-head">
             <div>
               <span className="eyebrow">Pricing</span>
-              <h2 className="h2">Free until you need a server</h2>
+              <h2 className="h2">Free until the site is bigger than a page</h2>
               <p className="lede">
-                Pro exists for the things a browser cannot do alone: storing your templates,
-                running background checks, receiving webhooks while you sleep.
+                Two plans, one job: knowing what changed on the sites you are responsible for,
+                before somebody else notices.
               </p>
             </div>
           </div>
@@ -264,13 +303,14 @@ export default function HomePage() {
       <section className="section section--tight">
         <div className="container">
           <div className="cta-band">
-            <h2 className="cta-band__title">Open a tool. Close the tab. Get on with it.</h2>
+            <h2 className="cta-band__title">Paste a URL. See what is broken.</h2>
             <p className="cta-band__sub">
-              No email, no cookie wall, no &ldquo;continue with Google&rdquo;. Just the tool.
+              Ten checks, a score, and the fix. No email, no cookie wall, no &ldquo;continue with
+              Google&rdquo;.
             </p>
             <div className="cta-band__actions">
-              <Link href="/tools/" className="btn btn--primary">
-                Browse all tools
+              <Link href="/site-audit/" className="btn btn--primary">
+                Check a page — free
               </Link>
               <Link href="/about/" className="btn btn--ghost">
                 Why we built this

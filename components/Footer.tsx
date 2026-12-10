@@ -16,8 +16,9 @@ export function Footer() {
               </span>
             </Link>
             <p className="footer__brand-text">
-              Sturdy tools for daily development work. Built by developers, for developers —
-              no ads, no tracking scripts, no forced signup.
+              Page checks for people who ship sites for other people. Ten checks free on any URL,
+              full-site crawls on a schedule for $19. No ads, no tracking scripts, no forced
+              signup.
             </p>
           </div>
 

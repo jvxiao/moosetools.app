@@ -5,7 +5,7 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'About',
   description:
-    'MooseTools is a small, independent toolkit for developers. One page per job, no ads, no forced signup, no tracking scripts.',
+    'MooseTools runs page checks for people who ship sites for other people. Free single-page checks, paid full-site crawls, no ads and no forced signup.',
   alternates: { canonical: '/about/' },
 };
 
@@ -15,61 +15,75 @@ export default function AboutPage() {
       <section className="page-head">
         <div className="container">
           <span className="eyebrow">About</span>
-          <h1 className="page-head__title">We build tools we actually use</h1>
+          <h1 className="page-head__title">Built for the week after handover</h1>
           <p className="page-head__sub">
-            MooseTools started as a folder of internal scripts. Every time we needed to validate
-            a config file, catch a webhook or compress a batch of assets, we ended up on a site
-            buried in ads and cookie banners. So we built the version we wanted.
+            Every freelancer knows the email. The site went live, everyone was happy, and three
+            weeks later the client asks why nothing shows up on Google. Nine times out of ten it
+            is a noindex meta tag, a canonical pointing at staging, or a redirect chain nobody
+            looked at.
           </p>
         </div>
       </section>
 
       <div className="container">
         <div className="prose">
+          <h2>What this is</h2>
+          <p>
+            One checker that reads the HTML your server actually sends and tells you what is
+            broken, in the order that matters. It is deliberately not a dashboard, not a
+            &ldquo;workspace&rdquo;, and not a platform. Paste a URL, read ten lines, fix the two
+            that count.
+          </p>
+
           <h2>The four rules</h2>
           <ul>
-            <li>One page, one job. No dashboards to learn, no &ldquo;workspace&rdquo; to set up.</li>
-            <li>Core tools work without an account. Signup only unlocks cloud features.</li>
+            <li>One page, one job. No workspace to set up before a tool works.</li>
+            <li>The free tier stops at site size, not at feature count. Anything you can learn from one page stays free.</li>
             <li>No ads, no tracking scripts, no third-party analytics on tool pages.</li>
-            <li>Cancel in two clicks and take your data with you.</li>
+            <li>Cancel in two clicks and take your data with you as CSV.</li>
           </ul>
 
           <h2>Why .app</h2>
           <p>
-            Two reasons. It is honest about what we build — tools for people who ship apps and
-            APIs — and it is a hard technical guarantee. <code>.app</code> is on the HSTS preload
-            list, so browsers refuse to load the site over plain HTTP at all. There is no
-            downgrade path, no insecure staging surprise, no mixed-content footnote.
-          </p>
-          <p>
-            It is a small thing. But a tools site should be able to point at something concrete
-            when it claims to care about correctness.
+            Two reasons. It is honest about who this is for — people who ship sites — and it is a
+            hard technical guarantee. <code>.app</code> is on the HSTS preload list, so browsers
+            refuse to load the site over plain HTTP at all. No downgrade path, no insecure staging
+            surprise, no mixed-content footnote.
           </p>
 
-          <h2>How this stays small</h2>
+          <h2>How the paywall works</h2>
           <p>
-            Every tool is scoped to a single job and shipped only when it is actually better than
-            the third result on Google. Things get cut. The changelog lists what shipped, and
-            what quietly did not.
+            Free checks one page, as many times as you like, without an account. Paid crawls the
+            whole site — up to 500 pages — re-runs on a schedule, diffs against the previous run,
+            and produces a PDF you can send to whoever asked the question. That is the entire
+            difference. There is no feature stacking, no &ldquo;advanced&rdquo; tier hiding the
+            useful part.
           </p>
           <p>
-            If a tool breaks or a limit is wrong, email{' '}
-            <a href={`mailto:${site.email}`}>{site.email}</a> — it reaches the person who wrote
-            the code, not a ticket queue.
+            The reason is boring and honest: a single-page check costs nothing to run. A crawl
+            that runs every Monday and keeps a year of history costs a server, a queue, and a
+            database. Charging for the part with a bill attached is the only pricing that stays
+            stable.
           </p>
 
           <h2>What we do with your data</h2>
           <p>
-            Browser-based tools process data locally; it never reaches us. Server-side tools
-            (webhook tester, uptime monitor, batch runner) say so on their own page, retain
-            payloads only as long as needed to serve you, and never sell or share them. Full
-            detail is in the <Link href="/privacy/">privacy policy</Link>.
+            Free checks are not saved as projects — the URL is fetched, scored, and forgotten.
+            Requests are logged for abuse prevention only. Full-site crawls require you to prove
+            you own the domain first, by DNS record or a file in the root, and the results belong
+            to the account that ran them. Nothing is sold or shared. Full detail is in the{' '}
+            <Link href="/privacy/">privacy policy</Link>.
           </p>
 
           <h2>Roadmap, publicly</h2>
           <p>
             The <Link href="/changelog/">changelog</Link> is the roadmap. No quarterly strategy
             deck, no &ldquo;coming soon&rdquo; banner that has been there for two years.
+          </p>
+          <p>
+            If a check is wrong or a limit is silly, email{' '}
+            <a href={`mailto:${site.email}`}>{site.email}</a> — it reaches the person who wrote
+            the code, not a ticket queue.
           </p>
         </div>
       </div>

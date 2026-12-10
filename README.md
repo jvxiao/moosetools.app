@@ -1,92 +1,124 @@
 # MooseTools.app
 
-Static marketing site + first working tool for **moosetools.app**. Built with Next.js 15 (App Router), exported as pure static files — no server on the read path, no runtime dependencies in production.
+Page checks for people who ship sites for other people. Built with Next.js 15 (App Router).
+
+The marketing pages are statically rendered; exactly one route runs on demand — `POST /api/check`,
+which fetches the URL you paste and scores the HTML the server actually sends.
 
 ## Commands
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run build      # static export → ./out
-npm run preview    # serve ./out on a local port (npx serve)
+npm run dev         # http://localhost:3000
+npm run build       # production build
+npm run start       # serve the build
+npm run test:engine # parse + rules + score unit tests (28 cases, no network)
 ```
 
-`next.config.mjs` sets `output: 'export'`, so `npm run build` writes a deployable `out/` folder. There is no Node server at runtime.
+`next.config.mjs` no longer sets `output: 'export'`. The checker needs a server to fetch the
+target page, so a pure static host is not enough any more.
 
 ## Deploy
 
-Any static host works. Because `.app` is on the **HSTS preload list**, the host must serve HTTPS only — every option below does this automatically with a free certificate.
-
 | Host | Setting |
 |---|---|
-| Cloudflare Pages | Build `npm run build`, output dir `out` |
-| Vercel | Auto-detected; export mode is respected |
-| Netlify | Build `npm run build`, publish dir `out` |
-| GitHub Pages | Push `out/` to `gh-pages`; add `.nojekyll` |
+| Vercel | Zero config. `next build`, functions deploy automatically |
+| Netlify | Next.js runtime plugin; `/api/check` becomes a function |
+| Self-hosted | `npm run build && npm run start` behind a TLS proxy |
 
-After the first deploy: add the domain, verify HTTPS, then add the HSTS header at the edge
-(`Strict-Transport-Security: max-age=31536000; includeSubDomains; preload`) — Cloudflare and
-Vercel do this with one toggle. Redirect `www` → apex with a 301.
+**Cloudflare Pages and GitHub Pages no longer work as-is** — they serve static files only, and the
+check would have nowhere to run. If you want edge hosting later, split the API into a separate
+worker; do not delete the route.
+
+After the first deploy: add the domain, verify HTTPS, then set the HSTS header at the edge
+(`Strict-Transport-Security: max-age=31536000; includeSubDomains; preload`). Redirect `www` → apex
+with a 301.
 
 ## Structure
 
 ```
 app/
-  layout.tsx                  metadata, JSON-LD (WebSite + SoftwareApplication), nav/footer
+  layout.tsx                  metadata, JSON-LD (WebSite + SoftwareApplication + offers), shell
   page.tsx                    landing page
   globals.css                 design tokens + all component styles (no Tailwind, no CSS-in-JS)
-  tools/page.tsx              tool index
-  tools/json-formatter/       first live tool
+  site-audit/page.tsx         free single-page check
+  api/check/route.ts          POST /api/check → JSON audit result (nodejs runtime)
+  tools/page.tsx              check index
+  tools/json-formatter/       browser-only JSON tool
   pricing/ about/ changelog/  marketing pages
   privacy/ terms/             legal pages
-  sitemap.ts robots.ts        generated at build → /sitemap.xml, /robots.txt
-  icon.svg not-found.tsx
+  sitemap.ts robots.ts        generated → /sitemap.xml, /robots.txt
 components/
   Nav.tsx Footer.tsx          shell
+  SiteAudit.tsx               client component: form, fetch, report rendering
   ToolCard.tsx PlanCard.tsx   shared cards
-  JsonFormatter.tsx           client component, local-only parsing
 lib/
-  site.ts                     domain, nav, footer, prices — single source of truth
-  tools.ts                    tool catalogue (status: live | soon)
-  plans.ts                    pricing tiers
+  html.ts                     tolerant HTML extraction (no cheerio, no jsdom)
+  rules.ts                    the 10 checks, each with why + fix copy
+  score.ts                    health score
+  audit.ts                    fetch chain, SSRF guard, link probing, orchestration
+  site.ts / tools.ts / plans.ts
+tests/
+  engine.test.cjs             plain node asserts, run against compiled lib/*.js
 ```
 
-## Adding a tool
+## How the checker works
 
-1. Add an entry to `lib/tools.ts`. Keep `status: 'soon'` until the page actually exists —
-   "soon" cards render as non-clickable cards, so there are never dead links.
-2. Create `app/tools/<slug>/page.tsx` with its own `metadata` (title ≤ 60 chars, description
-   ≤ 155) and `alternates.canonical`.
-3. Set `status: 'live'` — the sitemap picks it up automatically from `liveTools`.
-4. Reuse the tool page pattern: H1 with the keyword → 80-word intro → the tool → how it works →
-   limits → next step.
+1. **Normalise and vet the URL.** Reject non-http(s), private IPs, `localhost`, `*.local`,
+   single-label hostnames, IPv6 literals, and any port other than 80/443. This is an SSRF guard,
+   not a nicety.
+2. **Fetch with redirects manual**, up to 4 hops, 9 s budget, 3 MB cap, one retry on a network
+   error. The redirect chain is kept because hop count is one of the findings.
+3. **Strip `<script>`, `<style>` and inline `<svg>` before scanning** — otherwise a string like
+   `var s = "<h1>"` becomes a phantom heading. JSON-LD is extracted *before* the strip, since it
+   lives inside `<script>`.
+4. **Probe up to 12 internal links** with HEAD (falling back to GET on 405/501), 6 s total budget.
+   Connection failures are not reported as dead links — that is usually the target rate-limiting us.
+5. **Score.** `100 − 2.2 × Σ(weight × min(count, 3))`, weights high 3 / medium 2 / low 1. A rule
+   that fires 80 times counts as 3, so one systemic problem cannot zero the page. The formula is
+   printed on the result page; it is not a black box.
+6. **Limits, stated in the UI.** No JavaScript rendering. Free checks store nothing. Rate limit is
+   30 per hour per address, in-process, per instance — deliberately crude until there is a KV.
+
+## Growth of the rule set
+
+Each rule is one `if` in `lib/rules.ts` returning `{ id, label, severity, detail, why, fix, examples }`.
+`id` is the diff key later, so never reuse an id for a different meaning.
 
 ## Design system
 
-Single dark theme, no theme toggle. Tokens live at the top of `app/globals.css`:
+Single dark theme, no toggle. Tokens at the top of `app/globals.css`:
 
 - `--bg #08090b`, `--surface #0e1013` — near-black, deliberately flat
 - `--ink #edeef0`, `--muted #94989f` — body text hierarchy
-- `--accent #e8a54b` — the only accent colour, used sparingly for CTAs and the logo
-- `--moss #8aa57e` — status green (valid / live)
-- Type: system sans stack + `ui-monospace` for labels, badges and all tool UI
+- `--accent #e8a54b` — the only accent, used sparingly for CTAs and the logo
+- `--moss #8aa57e` — status green; `--danger #e8705f` — high severity
+- Type: system sans stack + `ui-monospace` for labels, badges, and all tool UI
 
-No web fonts are loaded — that keeps LCP low and avoids a third-party request on every page.
+No web fonts. First-load JS on the check page is ~108 kB.
 
 ## What is stubbed
 
-- **Checkout** — pricing CTAs link to `/pricing/`, not Stripe. Wire up Stripe Payment Links or
-  Checkout Sessions before charging anyone.
-- **og:image** — not generated yet. Add `app/opengraph-image.tsx` or a static 1200×630 PNG and
-  reference it in `layout.tsx`.
-- **Analytics** — none. If you add any, keep it off tool pages to preserve the "no tracking"
-  claim in the privacy policy.
-- **Server-side tools** — webhook tester and uptime monitor need a backend (queue + storage).
-  They are listed as `soon` on purpose.
+- **Checkout** — paid CTAs open a mailto, not Stripe. Wire Checkout Sessions before charging anyone.
+- **Accounts, scheduled crawls, diffs, PDF** — the paid half. Not built yet; see `docs/产品方案-v1.md`.
+- **og:image** — not generated. Add `app/opengraph-image.tsx` or a static 1200×630 PNG.
+- **Analytics** — none. If you add any, keep it off tool pages to preserve the "no tracking" claim.
+
+## Local dev gotcha
+
+If the machine sits behind a local HTTP proxy (Clash, sing-box, corporate MITM), Node's built-in
+`fetch` ignores the system proxy and connects directly. Symptom:
+
+```
+TypeError: fetch failed | cause: Client network socket disconnected before secure TLS connection was established
+```
+
+The API returns `fetch-failed` because of it — that is the network, not the code. Test against a host
+that resolves directly, or point the checker at a staging server. Production egress has no such proxy.
 
 ## Notes on the domain
 
-`.app` cannot be served over plain HTTP at all — browsers refuse. Practical consequences:
+`.app` cannot be served over plain HTTP at all — browsers refuse:
 
 - `http://moosetools.app` fails instead of redirecting; do not plan an HTTP→HTTPS redirect.
 - Local dev must use `localhost` (allowed) — never a LAN IP over http.

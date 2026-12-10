@@ -2,30 +2,32 @@ export const site = {
   name: 'MooseTools',
   domain: 'moosetools.app',
   url: 'https://moosetools.app',
-  tagline: 'Sturdy developer tools. No bloat. No ads.',
+  tagline: 'Find what broke before your client does.',
   description:
-    'Free developer tools for JSON, webhooks, SVG and regex. No ads, no signup, no bloat. Built for people who ship.',
+    'Free page checks for people who ship sites for clients. Ten checks on any URL, no signup. The paid plan crawls the whole site on a schedule and emails a white-label PDF.',
   email: 'support@moosetools.app',
   author: 'MooseTools',
   price: {
-    proMonthly: 4.99,
-    proYearly: 49,
-    teamMonthly: 19.99,
+    soloMonthly: 19,
+    soloYearly: 190,
+    agencyMonthly: 49,
+    agencyYearly: 490,
   },
 } as const;
 
 export const navLinks = [
+  { href: '/site-audit/', label: 'Page check' },
   { href: '/tools/', label: 'Tools' },
   { href: '/pricing/', label: 'Pricing' },
   { href: '/changelog/', label: 'Changelog' },
-  { href: '/about/', label: 'About' },
 ] as const;
 
 export const footerLinks = [
   {
     title: 'Product',
     items: [
-      { href: '/tools/', label: 'All tools' },
+      { href: '/site-audit/', label: 'Free page check' },
+      { href: '/tools/', label: 'All checks' },
       { href: '/pricing/', label: 'Pricing' },
       { href: '/changelog/', label: 'Changelog' },
     ],

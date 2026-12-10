@@ -4,9 +4,9 @@ import { ToolCard } from '@/components/ToolCard';
 import { toolGroups, allTools, liveTools } from '@/lib/tools';
 
 export const metadata: Metadata = {
-  title: 'All Developer Tools',
+  title: 'All checks and tools',
   description:
-    'Browse the full MooseTools collection: JSON formatter, webhook tester, SVG minifier, image compressor, regex tester and more. Free, ad-free, no signup.',
+    'Every checker on MooseTools: page checks, robots.txt, sitemaps, redirects, hreflang, structured data and social cards. All ten page checks are free, no signup.',
   alternates: { canonical: '/tools/' },
 };
 
@@ -16,11 +16,12 @@ export default function ToolsPage() {
       <section className="page-head">
         <div className="container">
           <span className="eyebrow">The toolkit</span>
-          <h1 className="page-head__title">All tools, one page</h1>
+          <h1 className="page-head__title">One engine, a handful of doors</h1>
           <p className="page-head__sub">
-            {liveTools.length} live today, {allTools.length} on the roadmap. Cards marked
-            &ldquo;Soon&rdquo; are in build — no dead links, no fake launches. Pro tools are the
-            ones that need a server behind them.
+            {liveTools.length} live today, {allTools.length} on the roadmap. Every checker reads
+            the same HTML and reports into the same crawl, so a fix you find in one shows up in
+            the others. Cards marked &ldquo;Soon&rdquo; are in build — no dead links, no fake
+            launches.
           </p>
         </div>
       </section>
@@ -42,17 +43,16 @@ export default function ToolsPage() {
           ))}
 
           <div className="cta-band" style={{ marginTop: 64 }}>
-            <h2 className="cta-band__title">Missing a tool you use every week?</h2>
+            <h2 className="cta-band__title">Missing a check you run by hand every month?</h2>
             <p className="cta-band__sub">
-              Tell us which one and we will build it next — the roadmap is public, not a
-              marketing slide.
+              Tell us which one. The roadmap is public, not a marketing slide.
             </p>
             <div className="cta-band__actions">
-              <Link href="/changelog/" className="btn btn--primary">
-                See what shipped
+              <Link href="/site-audit/" className="btn btn--primary">
+                Run a free check
               </Link>
               <Link href="mailto:support@moosetools.app" className="btn btn--ghost">
-                Request a tool
+                Request a check
               </Link>
             </div>
           </div>

@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import type { Tool } from '@/lib/tools';
+import { toolHref, type Tool } from '@/lib/tools';
 
 export function ToolCard({ tool }: { tool: Tool }) {
   const isLive = tool.status === 'live';
-  const href = `/tools/${tool.slug}/`;
+  const href = toolHref(tool);
 
   const inner = (
     <>

@@ -48,10 +48,15 @@ export default function PrivacyPage() {
               subscription.
             </li>
             <li>
-              <strong>Payloads sent to server-side tools</strong> — webhook tester, uptime
-              monitor and batch runner receive the requests you deliberately point at them. They
-              are retained for the window stated on the tool page (24 hours on anonymous
-              sessions, 30 days on Pro) and then deleted.
+              <strong>URLs you submit for checking</strong> — the checker fetches the page from
+              our server, on your behalf, and analyses the HTML it gets back. Free checks are not
+              saved as projects and the result is not stored after it is returned to your browser.
+            </li>
+            <li>
+              <strong>Crawl data for verified sites</strong> — for scheduled full-site crawls we
+              store the domain, the pages found, and the findings, so we can show you history and
+              a diff. The domain must be verified by DNS record or a file in its root before
+              anything is crawled. Deleting the project deletes the crawl data.
             </li>
             <li>
               <strong>Operational logs</strong> — IP address, user agent and request path, kept
