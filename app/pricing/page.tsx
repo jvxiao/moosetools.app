@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { PlanCard } from '@/components/PlanCard';
+import { SubscribeForm } from '@/components/SubscribeForm';
+import { TrackView } from '@/components/TrackView';
 import { plans } from '@/lib/plans';
 import { pageMeta } from '@/lib/seo';
 
@@ -58,6 +60,7 @@ const pricingFaq = [
 export default function PricingPage() {
   return (
     <>
+      <TrackView name="pricing_view" />
       <section className="page-head">
         <div className="container">
           <span className="eyebrow">Pricing</span>
@@ -158,6 +161,8 @@ export default function PricingPage() {
               </Link>
             </div>
           </div>
+
+          <SubscribeForm context="pricing" />
         </div>
       </section>
     </>

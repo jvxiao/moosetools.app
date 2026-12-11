@@ -14,7 +14,7 @@
 | Open Graph + Twitter 卡 | 完成 | 10 张 1200×630 的图，`public/og/*.png`，由 `scripts/build-og.mjs` 生成 |
 | 结构化数据 | 完成 | Organization + WebSite + SoftwareApplication（全站）、BreadcrumbList（六个检查页）、ItemList（/tools）、FAQPage（首页） |
 | sitemap.xml | 完成 | 15 个 URL，`lastmod` 用真实改版日期而不是构建时间 |
-| robots.txt | 完成 | 允许全站，屏蔽 `/api/` |
+| robots.txt | 完成 | 允许全站，屏蔽 `/api/`、`/dashboard/`、`/r/` |
 | 内链 | 完成 | 页脚新增 Checks 一列（六个检查页站内全站可达）、首页新增区块、/site-audit 新增「Going deeper」 |
 | 六个检查页的正文 | 完成 | 每页含「怎么用一条命令自己查」「这条检查会报什么」「两个真实案例」，`lib/inspect/guides.ts` |
 | Organization.logo | 完成 | `public/logo-512.png`（512×512，Google 不接受 SVG） |
@@ -34,6 +34,8 @@
 /tools/json-formatter/
 /pricing/  /about/  /changelog/  /privacy/  /terms/
 ```
+
+`/r/`（分享出去的结果快照）**故意不进索引**：页面是 `noindex`，robots.txt 里也 `Disallow: /r/`，sitemap 里没有。理由有两个，一是它靠查询串渲染、同一页面有无数个 URL，二是里面的内容是别人站点的诊断结果，被搜到只会给陌生站点制造噪音。传播链路靠的是人发链接，不是搜索。
 
 ---
 

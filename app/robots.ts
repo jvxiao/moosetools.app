@@ -9,7 +9,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/dashboard/'],
+        // /r/ 是用户贴出去的报告快照，内容全在 URL 里，收进索引只会制造几千个同质页面
+        disallow: ['/api/', '/dashboard/', '/r/'],
       },
     ],
     sitemap: `${site.url}/sitemap.xml`,

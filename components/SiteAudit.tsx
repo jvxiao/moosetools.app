@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AuditResult } from '@/lib/audit';
 import type { Issue, Severity } from '@/lib/rules';
+import { track } from '@/lib/analytics';
+import { encodeSnapshot, snapshotFromResult } from '@/lib/share';
+import { SubscribeForm } from '@/components/SubscribeForm';
 
 type State =
   | { phase: 'idle' }
@@ -56,6 +59,8 @@ function IssueRow({ issue }: { issue: Issue }) {
 export function SiteAudit() {
   const [url, setUrl] = useState('');
   const [state, setState] = useState<State>({ phase: 'idle' });
+  const [shareState, setShareState] = useState<'idle' | 'making' | 'copied' | 'manual'>('idle');
+  const [shareUrl, setShareUrl] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const started = useRef(false);
 
@@ -65,6 +70,9 @@ export function SiteAudit() {
       return;
     }
     setState({ phase: 'loading' });
+    setShareState('idle');
+    setShareUrl('');
+    track('check_started');
     try {
       const res = await fetch('/api/check', {
         method: 'POST',
@@ -82,10 +90,16 @@ export function SiteAudit() {
           message: failed.error ?? 'The check failed.',
           code: failed.code ?? 'unknown',
         });
+        track('check_failed', { code: failed.code ?? 'unknown' });
         return;
       }
 
       setState({ phase: 'done', result: payload });
+      track('check_completed', {
+        score: payload.score,
+        grade: payload.grade,
+        issues: payload.issues.length,
+      });
       window.history.replaceState(null, '', `?url=${encodeURIComponent(target)}`);
     } catch {
       setState({
@@ -93,6 +107,7 @@ export function SiteAudit() {
         message: 'Could not reach the checker. Check your connection and try again.',
         code: 'network',
       });
+      track('check_failed', { code: 'network' });
     }
   }, []);
 
@@ -108,6 +123,29 @@ export function SiteAudit() {
   }, [run]);
 
   const result = state.phase === 'done' ? state.result : null;
+
+  const share = useCallback(async () => {
+    if (!result) return;
+    setShareState('making');
+    try {
+      const encoded = await encodeSnapshot(snapshotFromResult(result));
+      const link = `${window.location.origin}/r/?d=${encoded}`;
+      setShareUrl(link);
+
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(link);
+        setShareState('copied');
+        track('share_copied', { grade: result.grade });
+        window.setTimeout(() => setShareState('idle'), 2600);
+        return;
+      }
+
+      // 剪贴板被拒（非安全上下文、权限关闭）时退回手动复制
+      setShareState('manual');
+    } catch {
+      setShareState('manual');
+    }
+  }, [result]);
 
   return (
     <div className="audit">
@@ -157,7 +195,8 @@ export function SiteAudit() {
       )}
 
       {result && (
-        <div className="report">
+        <>
+          <div className="report">
           <div className="report__head">
             <div>
               <span className="eyebrow">Result</span>
@@ -237,6 +276,34 @@ export function SiteAudit() {
             })
           )}
 
+          <div className="report__share">
+            <button
+              className="btn btn--ghost btn--sm"
+              type="button"
+              onClick={() => void share()}
+              disabled={shareState === 'making'}
+            >
+              {shareState === 'copied'
+                ? 'Link copied'
+                : shareState === 'making'
+                  ? 'Building link…'
+                  : 'Copy link to this result'}
+            </button>
+            <p className="report__share-note">
+              The link carries the report itself. Whoever opens it sees this exact snapshot — no
+              account, nothing stored on our side.
+            </p>
+            {shareState === 'manual' && (
+              <input
+                className="report__share-input mono"
+                readOnly
+                value={shareUrl}
+                aria-label="Shareable result link"
+                onFocus={(event) => event.currentTarget.select()}
+              />
+            )}
+          </div>
+
           <div className="report__foot">
             <p>
               This is one page. The paid plan crawls the whole site, re-runs on a schedule, and
@@ -247,6 +314,9 @@ export function SiteAudit() {
             </a>
           </div>
         </div>
+
+          <SubscribeForm context="report" checkedUrl={result.finalUrl} />
+        </>
       )}
     </div>
   );

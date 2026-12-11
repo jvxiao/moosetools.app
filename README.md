@@ -12,7 +12,30 @@ npm install
 npm run dev         # http://localhost:3000
 npm run build       # production build
 npm run start       # serve the build
-npm run test:engine # parse + rules + score unit tests (28 cases, no network)
+npm run test:engine # parse + rules + score + share-link tests (63 cases, no network)
+```
+
+## Environment variables
+
+All optional. Nothing here is required to build or run; each one switches a feature on.
+
+| Variable | What it does | Where to get it |
+|---|---|---|
+| `GOOGLE_SITE_VERIFICATION` | adds the Google `<meta>` tag | Search Console → HTML tag method |
+| `BING_SITE_VERIFICATION` | adds `msvalidate.01` | Bing Webmaster |
+| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | loads Plausible and enables `track()` custom events | plausible.io (or self-hosted) |
+| `NEXT_PUBLIC_CF_BEACON` | loads Cloudflare Web Analytics, pageviews only | Cloudflare dashboard |
+| `SUBSCRIBE_WEBHOOK_URL` | where the email form forwards to | Formspree / Buttondown / Zapier |
+
+Set **one** analytics provider. Both at once double-counts every visitor.
+
+`SUBSCRIBE_WEBHOOK_URL` is the one that matters commercially: without it `POST /api/subscribe`
+answers `503 not-configured` on purpose, and the form tells the visitor to email instead. A form
+that silently accepts an address nothing stores is worse than a form that admits it is not ready.
+
+```bash
+# local check of the whole subscribe path
+SUBSCRIBE_WEBHOOK_URL=http://127.0.0.1:4400 npm run start
 ```
 
 `next.config.mjs` no longer sets `output: 'export'`. The checker needs a server to fetch the
@@ -42,8 +65,10 @@ app/
   page.tsx                    landing page
   globals.css                 design tokens + all component styles (no Tailwind, no CSS-in-JS)
   site-audit/page.tsx         free single-page check
+  r/page.tsx                  shared result — decodes the report out of ?d=, no storage
   api/check/route.ts          POST /api/check → JSON audit result (nodejs runtime)
   api/inspect/[kind]/route.ts GET /api/inspect/<kind>?url= → one single-purpose check
+  api/subscribe/route.ts      POST /api/subscribe → forwards to SUBSCRIBE_WEBHOOK_URL
   check/[kind]/page.tsx       six static pages from generateStaticParams (robots, sitemap,
                               redirect, hreflang, schema, og)
   tools/page.tsx              check index
@@ -53,7 +78,10 @@ app/
   sitemap.ts robots.ts        generated → /sitemap.xml, /robots.txt
 components/
   Nav.tsx Footer.tsx          shell
-  SiteAudit.tsx               client component: form, fetch, report rendering
+  SiteAudit.tsx               client component: form, fetch, report rendering, share link
+  SharedReport.tsx            client component behind /r/
+  SubscribeForm.tsx           email capture, used on three pages
+  Analytics.tsx TrackView.tsx analytics loader + per-page custom event
   Inspector.tsx               client component for the six single-purpose checks
   ToolCard.tsx PlanCard.tsx   shared cards
 lib/
@@ -61,6 +89,8 @@ lib/
   rules.ts                    the 10 checks, each with why + fix copy
   score.ts                    health score
   audit.ts                    fetch chain, SSRF guard, link probing, orchestration
+  share.ts                    gzip + base64url snapshot in a URL, no database
+  analytics.ts                track(), the only place that touches the analytics global
   ratelimit.ts                one shared bucket for /api/check and /api/inspect/*
   inspect/core.ts             shared types, fetchText (one retry), SSRF normalisation
   inspect/{robots,sitemap,redirect,hreflang,schema,og}.ts   one file per check
@@ -129,12 +159,30 @@ Single dark theme, no toggle. Tokens at the top of `app/globals.css`:
 
 No web fonts. First-load JS on the check page is ~108 kB.
 
+## Share links
+
+`/r/?d=…` carries an entire report inside the URL: gzipped JSON, base64url, roughly 400–900
+characters for a normal page. Nothing is written to disk, which is why the free tier can promise
+"we store nothing" and still let a freelancer paste a result into a client chat.
+
+`lib/share.ts` sends only what the page renders — score, grade, counts, and up to 8 issues with
+`id / label / severity / detail`. The `why` and `fix` copy is not carried; it is fixed text that
+belongs to the rule, not to this particular page. Details are truncated at 180 characters, and
+`MAX_ENCODED` rejects anything over 4 KB before decoding.
+
+Two format versions exist so links degrade instead of breaking: `1` is uncompressed, `2` is gzip.
+The encoder prefers `2` and falls back to `1` where `CompressionStream` is missing.
+
+`/r/` is `noindex` and disallowed in `robots.txt`. Shared snapshots are for one reader, not for
+the index.
+
 ## What is stubbed
 
 - **Checkout** — paid CTAs open a mailto, not Stripe. Wire Checkout Sessions before charging anyone.
 - **Accounts, scheduled crawls, diffs, PDF** — the paid half. Not built yet; see `docs/产品方案-v1.md`.
-- **og:image** — not generated. Add `app/opengraph-image.tsx` or a static 1200×630 PNG.
-- **Analytics** — none. If you add any, keep it off tool pages to preserve the "no tracking" claim.
+- **Analytics is off by default** — correct until `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` or
+  `NEXT_PUBLIC_CF_BEACON` is set. Events are queued on `window.__mt` either way, so you can watch
+  the funnel in the console before paying for anything.
 
 ## Local dev gotcha
 

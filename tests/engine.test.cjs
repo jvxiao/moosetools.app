@@ -9,12 +9,25 @@ const { analyseHreflang } = require('../.tmp-audit/inspect/hreflang.js');
 const { analyseJsonLd } = require('../.tmp-audit/inspect/schema.js');
 const { analyseOg, extractOg, imageSize } = require('../.tmp-audit/inspect/og.js');
 
+const { encodeSnapshot, decodeSnapshot, snapshotFromResult } = require('../.tmp-audit/share.js');
+
 let pass = 0;
 let fail = 0;
 
 function check(name, fn) {
   try {
     fn();
+    pass += 1;
+    console.log(`  ok   ${name}`);
+  } catch (error) {
+    fail += 1;
+    console.log(`  FAIL ${name}\n       ${error.message}`);
+  }
+}
+
+async function checkAsync(name, fn) {
+  try {
+    await fn();
     pass += 1;
     console.log(`  ok   ${name}`);
   } catch (error) {
@@ -566,5 +579,79 @@ check('og: a complete set is clean', () => {
   ok(!findings.some((f) => f.level === 'fail' || f.level === 'warn'), 'no warn, no fail');
 });
 
-console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail === 0 ? 0 : 1);
+const sampleResult = {
+  finalUrl: 'https://client-site.com/services/',
+  host: 'client-site.com',
+  score: 87,
+  grade: 'Needs work',
+  counts: { high: 0, medium: 2, low: 1 },
+  fetchedAt: '2026-12-10T08:31:00.000Z',
+  issues: [
+    {
+      id: 'meta-description',
+      label: 'Missing meta description',
+      severity: 'medium',
+      detail: 'No description tag. Google writes the snippet itself, usually badly.',
+    },
+    {
+      id: 'h1',
+      label: 'Several H1s',
+      severity: 'medium',
+      detail: '3 <h1> elements on one page.',
+    },
+    {
+      id: 'img-alt',
+      label: 'Images without alt text',
+      severity: 'low',
+      detail: '7 of 12 images have no alt attribute.',
+    },
+  ],
+};
+
+(async () => {
+  const encoded = await encodeSnapshot(snapshotFromResult(sampleResult));
+
+  await checkAsync('share: round-trips a report', async () => {
+    const back = await decodeSnapshot(encoded);
+    ok(back, 'decoded');
+    eq(back.h, 'client-site.com', 'host');
+    eq(back.s, 87, 'score');
+    eq(back.t, '2026-12-10', 'date is trimmed to a day');
+    eq(back.i.length, 3, 'issue count');
+    eq(back.i[0].se, 'medium', 'severity survives');
+  });
+
+  check('share: stays inside a pasteable URL', () => {
+    ok(encoded.length < 1400, `encoded length ${encoded.length} should be under 1400`);
+    ok(!/[+/=]/.test(encoded), 'no characters that need escaping in a query string');
+  });
+
+  check('share: caps at eight issues', () => {
+    const many = {
+      ...sampleResult,
+      issues: Array.from({ length: 20 }, (_, index) => ({
+        id: `rule-${index}`,
+        label: `Rule ${index}`,
+        severity: 'low',
+        detail: 'x'.repeat(400),
+      })),
+    };
+    eq(snapshotFromResult(many).i.length, 8, 'only eight issues kept');
+    ok(snapshotFromResult(many).i[0].d.length <= 180, 'detail is truncated');
+  });
+
+  await checkAsync('share: rejects junk', async () => {
+    eq(await decodeSnapshot(''), null, 'empty');
+    eq(await decodeSnapshot('9abcdef'), null, 'unknown version');
+    eq(await decodeSnapshot('2not-base64!!'), null, 'garbage payload');
+    eq(await decodeSnapshot('1' + 'A'.repeat(6000)), null, 'over the length cap');
+  });
+
+  await checkAsync('share: an unreadable payload does not throw', async () => {
+    const broken = await encodeSnapshot({ v: 1, u: 'x' });
+    eq(await decodeSnapshot(broken), null, 'shape validation rejects partial objects');
+  });
+
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exit(fail === 0 ? 0 : 1);
+})();

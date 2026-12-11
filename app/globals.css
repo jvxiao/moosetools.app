@@ -2374,6 +2374,275 @@ a.card:hover {
   }
 }
 
+/* ==========================================================================
+   Shared result (/r/) + subscribe
+   ========================================================================== */
+
+.report__share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 20px 24px;
+  border-top: 1px solid var(--line);
+}
+
+.report__share-note {
+  flex: 1 1 320px;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--dim);
+}
+
+.report__share-input {
+  flex: 1 1 100%;
+  height: 38px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.subscribe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px 32px;
+  margin-top: 24px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.subscribe--pricing,
+.subscribe--shared {
+  margin-top: 32px;
+}
+
+.subscribe__copy {
+  max-width: 54ch;
+}
+
+.subscribe__title {
+  margin-top: 10px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.subscribe__body {
+  margin-top: 8px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.subscribe__form {
+  display: flex;
+  gap: 10px;
+}
+
+.subscribe__input {
+  width: 230px;
+  height: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+}
+
+.subscribe__input::placeholder {
+  color: var(--dim);
+}
+
+.subscribe__input:focus-visible {
+  outline: none;
+  border-color: var(--line-strong);
+}
+
+.subscribe__done {
+  font-size: 0.9375rem;
+  color: var(--moss);
+}
+
+.subscribe__error {
+  grid-column: 2;
+  font-size: 0.8125rem;
+  color: var(--danger);
+}
+
+/* --- shared report --- */
+
+.snap {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.snap__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+}
+
+.snap__host {
+  margin-top: 8px;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  word-break: break-word;
+}
+
+.snap__url {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--dim);
+  word-break: break-all;
+}
+
+.snap__meta {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.snap__note {
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(232, 165, 75, 0.04);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.snap__group {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.snap__group-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.snap__group-title span {
+  color: var(--accent);
+}
+
+.snap__list {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.snap__list li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+}
+
+/* 徽章在网格里默认会被拉满整格高度，这里压成一行高 */
+.snap__list .sev {
+  align-self: start;
+  height: 19px;
+  line-height: 17px;
+  padding: 0;
+}
+
+.snap__list strong {
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+
+.snap__list p {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.snap__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 20px 24px;
+}
+
+.snap__pending {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.snap__fallback {
+  max-width: 620px;
+}
+
+.snap__fallback-title {
+  margin-top: 12px;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.snap__fallback p {
+  margin-top: 10px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.snap__fallback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* 必须放在上面 base 规则之后：同一个选择器，源码顺序决定胜负 */
+@media (max-width: 860px) {
+  .subscribe {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 22px;
+  }
+
+  .subscribe__form {
+    flex-wrap: wrap;
+  }
+
+  .subscribe__input {
+    flex: 1 1 180px;
+    width: auto;
+  }
+
+  .subscribe__error {
+    grid-column: 1;
+  }
+
+  .snap__list li {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
