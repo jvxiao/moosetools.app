@@ -10,10 +10,17 @@ which fetches the URL you paste and scores the HTML the server actually sends.
 ```bash
 npm install
 npm run dev         # http://localhost:3000
+npm run dev:fresh   # same, after wiping .next
 npm run build       # production build
 npm run start       # serve the build
-npm run test:engine # parse + rules + score + share-link tests (63 cases, no network)
+npm run clean       # delete .next
+npm run test:engine # parse + rules + score + share-link tests (71 cases, no network)
 ```
+
+`.next` holds two layouts that cannot coexist: a production build writes `BUILD_ID` and
+`export-marker.json` but no `middleware-manifest.json`, while `next dev` needs
+`middleware-manifest.json` and `next-font-manifest.json`. Run `npm run clean` when switching
+between `build` and `dev`, or the dev server dies on `MODULE_NOT_FOUND` and every page answers 500.
 
 ## Environment variables
 
