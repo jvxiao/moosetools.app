@@ -17,7 +17,9 @@ function base(): string {
 }
 
 function secret(): string {
-  return (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim();
+  // SUPABASE_SERVICE_KEY 是 Supabase 文档和多数模板里的叫法，两个都认，
+  // 免得因为一个变量名的差异，接口在生产上悄悄退化成 503。
+  return (process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_KEY ?? '').trim();
 }
 
 export function dbConfigured(): boolean {

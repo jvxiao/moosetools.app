@@ -740,6 +740,22 @@ const sampleResult = {
     } finally { restore(); clearDbEnv(); }
   });
 
+  await checkAsync('db: SUPABASE_SERVICE_KEY works as an alias', async () => {
+    clearDbEnv();
+    process.env.SUPABASE_URL = 'https://demo.supabase.co';
+    process.env.SUPABASE_SERVICE_KEY = 'sb_secret_alias';
+    let seen = null;
+    const restore = stubFetch(async (url, init) => {
+      seen = init;
+      return { ok: true, status: 201, json: async () => [] };
+    });
+    try {
+      eq(db.dbConfigured(), true, 'configured through the alias');
+      await db.insertSubscriber(row);
+      eq(seen.headers.apikey, 'sb_secret_alias', 'alias key used');
+    } finally { restore(); clearDbEnv(); }
+  });
+
   check('db: ip is salted-hashed, and unsalted stores nothing', () => {
     clearDbEnv();
     eq(db.hashIp('1.2.3.4'), '', 'no salt means no hash');

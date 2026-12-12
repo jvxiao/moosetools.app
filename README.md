@@ -26,7 +26,7 @@ All optional. Nothing here is required to build or run; each one switches a feat
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | loads Plausible and enables `track()` custom events | plausible.io (or self-hosted) |
 | `NEXT_PUBLIC_CF_BEACON` | loads Cloudflare Web Analytics, pageviews only | Cloudflare dashboard |
 | `SUPABASE_URL` | where subscriber emails are stored | Supabase → Project settings → API |
-| `SUPABASE_SERVICE_ROLE_KEY` | server-side key for that write, **never** `NEXT_PUBLIC_` | same page (secret key) |
+| `SUPABASE_SERVICE_ROLE_KEY` | server-side key for that write, **never** `NEXT_PUBLIC_`; `SUPABASE_SERVICE_KEY` is accepted too | same page (secret key) |
 | `SUBSCRIBE_IP_SALT` | salt for the stored IP hash; omit and no IP is stored | any random string |
 | `SUBSCRIBE_WEBHOOK_URL` | fallback when there is no database | Formspree / Buttondown / Zapier |
 
