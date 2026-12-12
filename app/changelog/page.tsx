@@ -10,6 +10,11 @@ export const metadata: Metadata = pageMeta({
 const entries = [
   {
     date: '2026-12-12',
+    title: 'Shared links get a preview card',
+    body: 'A shared result used to land in Slack as a naked URL with four hundred characters of base64 after it. The card is now drawn on demand from the report inside the link — the host, the score, the grade and the severity counts, 1200×630, cached forever because the link never changes. A broken link falls back to the site card instead of an empty frame.',
+  },
+  {
+    date: '2026-12-12',
     title: 'Limits that hold across instances',
     body: 'The hourly cap used to live in each server process, which on a serverless platform means a script spread over ten instances gets ten times the allowance. The count now lives in Postgres behind a single atomic upsert, alongside a whole-site ceiling so one distributed script cannot spend the month of function time in an afternoon. If the counter is ever unreachable, checks keep running: a rate limiter that turns a database hiccup into a total outage is a worse trade than letting twenty extra checks through.',
   },

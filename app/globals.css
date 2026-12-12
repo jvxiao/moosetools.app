@@ -1339,11 +1339,12 @@ a.card:hover {
   background: var(--surface-3);
 }
 
-/* 整组（数字 + 等级标签）居中时，数字的视觉重心会落在圆心上方约 4px。
+/* 整组（数字 + 等级标签）用 grid 居中时，数字的字形实际上浮在圆心上方十几个像素——
+   字体行高里的空白全在基线以下，box 是居中的，眼睛看到的不是。
    只把数字往下推，不动布局：给容器加内边距会把两行的等级标签一起压低，
-   "NEEDS WORK" 那种换行的标签就贴到圆周上了。 */
+   "NEEDS WORK" 那种标签就贴到圆周上了。13px 是量出来的（数字字形中心原本高出圆心 15.5px）。 */
 .score__num {
-  transform: translateY(3px);
+  transform: translateY(13px);
   font-size: 2rem;
   font-weight: 600;
   letter-spacing: -0.04em;
