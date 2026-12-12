@@ -37,6 +37,12 @@ export const POLICIES = {
     globalPerHour: 300,
     message: 'That is a lot of signups from one place. Try again later.',
   },
+  // 样本扫描一次要拉 10 个页面，额度按「一次扫描」算，不按页面算
+  sample: {
+    perHour: 5,
+    globalPerHour: 60,
+    message: 'Five sample scans an hour is the free limit. The scheduled crawl is the paid part.',
+  },
 } satisfies Record<string, Policy>;
 
 export type Scope = keyof typeof POLICIES;

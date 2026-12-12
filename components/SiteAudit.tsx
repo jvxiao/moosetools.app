@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import type { AuditResult } from '@/lib/audit';
 import type { Issue, Severity } from '@/lib/rules';
 import { track } from '@/lib/analytics';
@@ -178,8 +179,8 @@ export function SiteAudit() {
       </form>
 
       <p className="audit__note">
-        No signup. 10 checks per page. The whole site on a schedule is a paid feature — one page is
-        always free.
+        No signup, no account. 30 checks an hour from one connection; the whole site on a schedule
+        is what the paid plan adds.
       </p>
 
       {state.phase === 'loading' && (
@@ -308,13 +309,26 @@ export function SiteAudit() {
 
           <div className="report__foot">
             <p>
-              This is one page. The paid plan crawls the whole site, re-runs on a schedule, and
-              emails a white-label PDF to your client.
+              This is one page. A ten-page sample is free too, and the paid plan crawls the whole
+              site on a schedule and emails a white-label PDF.
             </p>
-            <a className="btn btn--ghost btn--sm" href="/pricing/">
-              See what the full crawl adds →
-            </a>
+            <div className="report__foot-actions">
+              <Link className="btn btn--ghost btn--sm" href={`/sample/?url=${encodeURIComponent(result.host)}`}>
+                Scan 10 pages of this site
+              </Link>
+              <a className="btn btn--ghost btn--sm" href="/pricing/">
+                What the full crawl adds →
+              </a>
+            </div>
           </div>
+
+          {result.quota && (
+            <p className={`quota${result.quota.remaining <= 5 ? ' quota--low' : ''}`}>
+              {result.quota.remaining === 0
+                ? `That was the last of ${result.quota.limit} checks this hour. The counter resets on the hour.`
+                : `${result.quota.remaining} of ${result.quota.limit} checks left this hour.`}
+            </p>
+          )}
         </div>
 
           <CheckLinks target={result.host} />

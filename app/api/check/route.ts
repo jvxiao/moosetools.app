@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { auditPage, AuditError } from '@/lib/audit';
-import { checkQuota, cleanup } from '@/lib/ratelimit';
+import { checkQuota, cleanup, RATE_LIMIT } from '@/lib/ratelimit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,16 +17,24 @@ async function handle(req: Request, rawUrl: string | null): Promise<NextResponse
   const quota = await checkQuota(req, 'check');
   if (!quota.ok) {
     return NextResponse.json(
-      { ok: false, code: 'rate-limited', error: quota.message },
+      {
+        ok: false,
+        code: 'rate-limited',
+        error: quota.message,
+        quota: { remaining: 0, limit: RATE_LIMIT, retryAfter: quota.retryAfter },
+      },
       { status: 429, headers: { 'retry-after': String(quota.retryAfter) } }
     );
   }
 
   try {
     const result = await auditPage(rawUrl);
-    return NextResponse.json(result, {
-      headers: { 'cache-control': 'no-store' },
-    });
+    // 剩余额度跟着报告一起回去。前端把它当提示，不当门槛——
+    // 用户知道还剩几次，才不会在关键时刻撞上 429。
+    return NextResponse.json(
+      { ...result, quota: { remaining: quota.remaining, limit: RATE_LIMIT } },
+      { headers: { 'cache-control': 'no-store' } }
+    );
   } catch (error) {
     if (error instanceof AuditError) {
       return NextResponse.json(

@@ -1,10 +1,11 @@
 {
   "name": "moosetools",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "dev:fresh": "npm run clean && next dev",
+    "lastmod": "node scripts/gen-lastmod.mjs",
     "clean": "node -e \"require('node:fs').rmSync('.next',{recursive:true,force:true})\"",
     "build": "next build",
     "start": "next start",

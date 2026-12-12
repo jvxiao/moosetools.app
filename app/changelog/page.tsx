@@ -10,6 +10,21 @@ export const metadata: Metadata = pageMeta({
 const entries = [
   {
     date: '2026-12-12',
+    title: 'A free ten-page sample, and the quota is visible',
+    body: 'One page tells you whether a page is fine. Ten tell you whether the template is. /sample/ reads the sitemap, picks ten URLs spread across it rather than the ten newest, runs the same checks, and reports the average with the worst page first. It also says which pages it skipped for time, instead of counting them as clean. While in there: the report now shows how many checks you have left this hour, which it had been computing and throwing away.',
+  },
+  {
+    date: '2026-12-12',
+    title: 'Three guides and three comparisons',
+    body: 'The check pages document a single rule. /guides/ is about the decisions between them: the order to fix findings in, why canonical tags break on small sites, and why sitemap lastmod dates are usually a lie. /vs/ compares this against Screaming Frog, PageSpeed Insights and Ahrefs — including the paragraphs saying when you should use them instead, because a comparison that always ends in our favour is not worth reading.',
+  },
+  {
+    date: '2026-12-12',
+    title: 'lastmod comes from git now',
+    body: 'The sitemap used to carry a hand-maintained table of dates, which worked until the first busy week. A script now asks git when each route\'s files last changed and writes lib/lastmod.json; the build reads that file. Missing routes fall back to a fixed date rather than to today, because a stale date is a smaller lie than a fresh one on every deploy. The 404 page was rewritten at the same time: it now knows which six checks exist and points at them, instead of using a message that only made sense for unshipped tools.',
+  },
+  {
+    date: '2026-12-12',
     title: 'Cookieless page counts are on',
     body: 'Umami now records page views and four actions — a check started, a check finished, a result shared, an email submitted — with no cookie, no cross-site identifier and no fingerprint. The custom events carry what the check found (score, grade, issue count), never the domain you tested and never your address. The privacy page was updated in the same commit rather than after, which is the point of writing it that way.',
   },

@@ -50,7 +50,7 @@ export default function PrivacyPage() {
           <h2>2. What we collect today</h2>
           <ul>
             <li>
-              <strong>Counts, not people.</strong> Page views and four named actions, held by
+              <strong>Counts, not people.</strong> Page views and a handful of named actions, held by
               Umami without cookies or identifiers. Section 4 says exactly what is in them.
             </li>
             <li>
@@ -99,8 +99,9 @@ export default function PrivacyPage() {
             Traffic is measured with Umami, a cookieless analytics service. It records the page URL,
             the page you arrived from, and coarse browser, operating system, device type and
             country. It sets no cookies, does not follow you to other sites, and does not
-            fingerprint the device. Alongside page views, four actions are counted: a check started,
-            a check finished, a result shared, and an email submitted.
+            fingerprint the device. Alongside page views, a short list of actions is counted: a check
+            started, a check finished, a sample scan started and finished, a result shared, and an
+            email submitted.
           </p>
           <p>
             Those events carry no address of yours and no address of the site you tested — the

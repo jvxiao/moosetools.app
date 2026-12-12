@@ -38,9 +38,17 @@ export const footerLinks = [
     title: 'Product',
     items: [
       { href: '/site-audit/', label: 'Free page check' },
+      { href: '/sample/', label: 'Scan 10 pages' },
       { href: '/tools/', label: 'All checks' },
       { href: '/pricing/', label: 'Pricing' },
       { href: '/changelog/', label: 'Changelog' },
+    ],
+  },
+  {
+    title: 'Reading',
+    items: [
+      { href: '/guides/', label: 'Guides' },
+      { href: '/vs/', label: 'Compare' },
     ],
   },
   {

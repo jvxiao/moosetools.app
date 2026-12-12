@@ -1612,6 +1612,19 @@ a.card:hover {
   color: var(--muted);
 }
 
+/* 剩余额度：一颗句号级别的小字，不抢报告的视线 */
+.quota {
+  padding: 12px 24px 18px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.quota--low {
+  color: var(--accent);
+}
+
 /* --- 结果页底部的站内出口 ---
    auto-fit 让六个入口自己从三列排到一列，不需要再写媒体查询。 */
 
@@ -1918,6 +1931,55 @@ a.card:hover {
   justify-content: center;
   gap: 12px;
   margin-top: 28px;
+}
+
+/* 404 的两栏出口：左「最可能想去的地方」，右「六个单点检查」 */
+.not-found__grid {
+  display: grid;
+  gap: 28px 48px;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  margin-top: 44px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.not-found__kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.not-found__grid ul {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.not-found__grid li {
+  font-size: 0.9375rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.not-found__grid a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(232, 165, 75, 0.35);
+}
+
+.not-found__mail {
+  margin-top: 36px;
+  font-size: 0.875rem;
+  color: var(--dim);
+}
+
+.not-found__mail a {
+  color: var(--accent);
 }
 
 .sr-only {
@@ -2734,5 +2796,443 @@ a.card:hover {
   *::after {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
+  }
+}
+/* ==========================================================================
+   /vs/* — 对比页
+   ========================================================================== */
+
+/* 三列做成 grid 而不是 table：每一格都是一段话，不是数字，
+   table 的自动列宽会把「What you get back」那一列压成两行一个字。 */
+.vs-table {
+  margin-top: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.vs-table__head,
+.vs-table__row {
+  display: grid;
+  grid-template-columns: 180px 1fr 1fr;
+  gap: 20px;
+  padding: 16px 22px;
+}
+
+.vs-table__head {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.vs-table__row {
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9063rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.vs-table__row:last-child {
+  border-bottom: 0;
+}
+
+.vs-table__dim {
+  color: var(--ink);
+  font-weight: 450;
+}
+
+.vs-table__head span:nth-child(2) {
+  color: var(--accent);
+}
+
+@media (max-width: 860px) {
+  .vs-table__head {
+    display: none;
+  }
+
+  .vs-table__row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 18px 20px;
+  }
+
+  /* 窄屏时表头消失了，得让读者知道哪一段是对方的说法 */
+  .vs-table__row span:nth-child(3)::before {
+    content: 'Theirs: ';
+    color: var(--dim);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+}
+
+.tick-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.tick-list li {
+  position: relative;
+  padding-left: 24px;
+  line-height: 1.6;
+}
+
+.tick-list li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--dim);
+}
+
+.vs-verdict {
+  margin-top: 32px;
+  padding: 20px 24px;
+  border-left: 2px solid var(--accent);
+  background: rgba(232, 165, 75, 0.05);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.vs-more {
+  margin-top: 40px;
+  font-size: 0.9063rem;
+  color: var(--muted);
+}
+
+.vs-more a,
+.vs-source a {
+  color: var(--accent);
+}
+
+.vs-source {
+  margin-top: 14px;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--dim);
+}
+
+.compare-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
+
+.compare-card {
+  display: flex;
+  flex-direction: column;
+  padding: 26px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: border-color 0.16s ease;
+}
+
+.compare-card:hover {
+  border-color: rgba(232, 165, 75, 0.35);
+}
+
+.compare-card__kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.compare-card__title {
+  margin-top: 12px;
+  font-size: 1.0625rem;
+  font-weight: 550;
+  line-height: 1.35;
+}
+
+.compare-card__title a {
+  color: var(--ink);
+}
+
+.compare-card__blurb {
+  margin-top: 10px;
+  font-size: 0.9063rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.compare-card__pick {
+  margin-top: 16px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--dim);
+}
+
+.compare-card__pick strong {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.compare-card__link {
+  margin-top: auto;
+  padding-top: 20px;
+  font-size: 0.875rem;
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   /guides/* — 长文
+   ========================================================================== */
+
+/* 正文宽 68ch：这是这一站唯一读长文的地方，行宽不控制在 60–70 之间就会读丢行。 */
+.container--narrow {
+  max-width: 760px;
+}
+
+.guide-list {
+  display: grid;
+  gap: 18px;
+}
+
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  padding: 30px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: border-color 0.16s ease;
+}
+
+.guide-card:hover {
+  border-color: rgba(232, 165, 75, 0.35);
+}
+
+.guide-card__meta {
+  display: flex;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.guide-card__title {
+  margin-top: 14px;
+  font-size: clamp(1.25rem, 2.4vw, 1.5rem);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.guide-card__title a {
+  color: var(--ink);
+}
+
+.guide-card__blurb {
+  margin-top: 12px;
+  max-width: 62ch;
+  font-size: 0.9688rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.guide-card__link {
+  margin-top: auto;
+  padding-top: 22px;
+  font-size: 0.875rem;
+  color: var(--accent);
+}
+
+/* 文章里的引用：只有一句结论才用得上，所以样式也只剩一条竖线 */
+.prose blockquote {
+  margin-block: 26px;
+  padding: 18px 22px;
+  border-left: 2px solid rgba(232, 165, 75, 0.5);
+  background: rgba(232, 165, 75, 0.04);
+}
+
+.prose blockquote p {
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.guide-after {
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.guide-after__links {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.guide-link {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color 0.16s ease;
+}
+
+.guide-link:hover {
+  border-color: rgba(232, 165, 75, 0.35);
+}
+
+.guide-link--primary {
+  border-color: rgba(232, 165, 75, 0.3);
+  background: linear-gradient(180deg, rgba(232, 165, 75, 0.06), var(--surface));
+}
+
+.guide-link__name {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.guide-link__blurb {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--dim);
+}
+
+/* ==========================================================================
+   /sample/ — 样本扫描结果
+   ========================================================================== */
+
+.sample-table {
+  border-top: 1px solid var(--line);
+}
+
+.sample-table__head,
+.sample-table__row {
+  display: grid;
+  grid-template-columns: 1fr 72px 1.4fr;
+  gap: 18px;
+  align-items: baseline;
+  padding: 11px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sample-table__head {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  background: var(--surface-2);
+}
+
+.sample-table__row:last-child {
+  border-bottom: 0;
+}
+
+.sample-table__url {
+  font-size: 12.5px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.sample-table__score {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.sample-table__score--good {
+  color: #7fc79a;
+}
+
+.sample-table__score--risky,
+.sample-table__score--needs-work {
+  color: var(--accent);
+}
+
+.sample-table__score--broken,
+.sample-table__score--failed,
+.sample-table__score--skipped {
+  color: #e08a7a;
+}
+
+.sample-table__worst {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .sample-table__head {
+    display: none;
+  }
+
+  .sample-table__row {
+    grid-template-columns: 44px 1fr;
+    gap: 6px 14px;
+    padding: 14px 20px;
+  }
+
+  .sample-table__score {
+    grid-row: 2;
+    grid-column: 1;
+  }
+
+  .sample-table__worst {
+    grid-column: 2;
+  }
+}
+
+.sample-common {
+  padding: 22px 24px;
+  border-top: 1px solid var(--line);
+}
+
+.sample-common ul {
+  display: grid;
+  gap: 7px;
+  margin-top: 14px;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.sample-common b {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.sample-common p {
+  margin-top: 16px;
+  max-width: 58ch;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--dim);
+}
+
+.split__note {
+  margin-top: 18px;
+  font-size: 0.875rem;
+  color: var(--accent);
+}
+
+.report__foot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .report__foot-actions {
+    width: 100%;
   }
 }

@@ -48,6 +48,8 @@ export type AuditResult = {
     linksChecked: number;
     jsonLdBlocks: number;
   };
+  /** 由路由注入，不是抓页面抓到的：这一小时还剩几次。分享快照不包含它。 */
+  quota?: { remaining: number; limit: number };
 };
 
 const PRIVATE_V4 = [
