@@ -10,6 +10,16 @@ export const metadata: Metadata = pageMeta({
 const entries = [
   {
     date: '2026-12-12',
+    title: 'Limits that hold across instances',
+    body: 'The hourly cap used to live in each server process, which on a serverless platform means a script spread over ten instances gets ten times the allowance. The count now lives in Postgres behind a single atomic upsert, alongside a whole-site ceiling so one distributed script cannot spend the month of function time in an afternoon. If the counter is ever unreachable, checks keep running: a rate limiter that turns a database hiccup into a total outage is a worse trade than letting twenty extra checks through.',
+  },
+  {
+    date: '2026-12-12',
+    title: 'Every report now leads somewhere',
+    body: 'A finished report used to point only at the pricing page, which is a dead end for anyone not ready to pay. Both the live report and the shared page now list the six single-purpose checkers, and the link carries the domain you just tested, so the next check starts on its own.',
+  },
+  {
+    date: '2026-12-12',
     title: 'Shareable result links',
     body: 'Every report now has a Copy link button. The report is compressed into the URL itself, so there is no account, no database row and nothing that expires — open it in a year and it still reads. A typical page comes out around 400 characters. Shared reports are marked noindex: they are for the client you sent it to, not for search results.',
   },

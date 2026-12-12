@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { decodeSnapshot, type ShareSnapshot } from '@/lib/share';
 import { SubscribeForm } from '@/components/SubscribeForm';
+import { CheckLinks } from '@/components/CheckLinks';
 
 type State =
   | { phase: 'reading' }
@@ -152,6 +153,7 @@ export function SharedReport() {
             </div>
           </div>
 
+          <CheckLinks target={snapshot.h} />
           <SubscribeForm context="shared" checkedUrl={snapshot.u} />
         </div>
       </section>

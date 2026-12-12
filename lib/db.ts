@@ -12,18 +12,18 @@ export const TABLE = 'moose_subscribers';
 
 const TIMEOUT_MS = 6000;
 
-function base(): string {
+export function restBase(): string {
   return (process.env.SUPABASE_URL ?? '').trim().replace(/\/+$/, '');
 }
 
-function secret(): string {
+export function restKey(): string {
   // SUPABASE_SERVICE_KEY 是 Supabase 文档和多数模板里的叫法，两个都认，
   // 免得因为一个变量名的差异，接口在生产上悄悄退化成 503。
   return (process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_KEY ?? '').trim();
 }
 
 export function dbConfigured(): boolean {
-  return base() !== '' && secret() !== '';
+  return restBase() !== '' && restKey() !== '';
 }
 
 /** IP 不落原文：sha256(salt:ip) 取前 32 位。没配 salt 就干脆不存。 */
@@ -54,14 +54,14 @@ export async function insertSubscriber(row: SubscriberRow): Promise<InsertResult
   if (!dbConfigured()) return { ok: false, code: 'not-configured' };
 
   // on_conflict=email 对应 moose_subscribers_email_key 这条唯一约束
-  const url = `${base()}/rest/v1/${TABLE}?on_conflict=email`;
+  const url = `${restBase()}/rest/v1/${TABLE}?on_conflict=email`;
 
   try {
     const res = await fetch(url, {
       method: 'POST',
       headers: {
-        apikey: secret(),
-        authorization: `Bearer ${secret()}`,
+        apikey: restKey(),
+        authorization: `Bearer ${restKey()}`,
         'content-type': 'application/json',
         prefer: 'resolution=ignore-duplicates,return=representation',
       },

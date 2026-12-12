@@ -1332,8 +1332,6 @@ a.card:hover {
   flex: none;
   display: grid;
   place-items: center;
-  /* 数字在小字号的等级标签之上，整组居中时视觉重心偏上；补 4px 让数字落回圆心 */
-  padding-top: 4px;
   width: 96px;
   height: 96px;
   border-radius: 50%;
@@ -1341,7 +1339,11 @@ a.card:hover {
   background: var(--surface-3);
 }
 
+/* 整组（数字 + 等级标签）居中时，数字的视觉重心会落在圆心上方约 4px。
+   只把数字往下推，不动布局：给容器加内边距会把两行的等级标签一起压低，
+   "NEEDS WORK" 那种换行的标签就贴到圆周上了。 */
 .score__num {
+  transform: translateY(3px);
   font-size: 2rem;
   font-weight: 600;
   letter-spacing: -0.04em;
@@ -1602,6 +1604,77 @@ a.card:hover {
   max-width: 52ch;
   font-size: 0.875rem;
   color: var(--muted);
+}
+
+/* --- 结果页底部的站内出口 ---
+   auto-fit 让六个入口自己从三列排到一列，不需要再写媒体查询。 */
+
+.more-checks {
+  margin-top: 28px;
+}
+
+.more-checks__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-bottom: 12px;
+}
+
+.more-checks__title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.more-checks__note {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.more-checks__grid {
+  display: grid;
+  /* 300px 的下限让它在 1140 容器里排成 3×2：六条正好两行，不会剩下一个空格子。
+   min(300px, 100%) 是给 320 宽的老手机留的余量，否则单列也会横向溢出。 */
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.more-checks__item {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  height: 100%;
+  padding: 14px 16px 16px;
+  background: var(--surface-2);
+  text-decoration: none;
+  transition: background 120ms ease;
+}
+
+.more-checks__item:hover {
+  background: var(--surface-3);
+}
+
+.more-checks__nav {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.more-checks__blurb {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink);
 }
 
 /* --- checks list --- */

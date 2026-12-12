@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { InspectError, inspect } from '@/lib/inspect';
-import { cleanup, clientKey, rateLimited, takeToken } from '@/lib/ratelimit';
+import { checkQuota, cleanup } from '@/lib/ratelimit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,12 +18,11 @@ async function handle(request: Request, kind: string): Promise<NextResponse> {
     );
   }
 
-  const limit = takeToken(clientKey(request));
-  if (!limit.ok) {
-    const payload = rateLimited(limit.retryAfter);
+  const quota = await checkQuota(request, 'check');
+  if (!quota.ok) {
     return NextResponse.json(
-      { ok: false, code: payload.code, error: payload.error },
-      { status: 429, headers: { 'retry-after': String(payload.retryAfter) } }
+      { ok: false, code: 'rate-limited', error: quota.message },
+      { status: 429, headers: { 'retry-after': String(quota.retryAfter) } }
     );
   }
 

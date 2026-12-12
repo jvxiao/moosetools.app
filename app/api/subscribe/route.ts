@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { cleanup, clientKey, takeToken } from '@/lib/ratelimit';
+import { checkQuota, cleanup, clientKey } from '@/lib/ratelimit';
 import { dbConfigured, hashIp, insertSubscriber } from '@/lib/db';
 
 export const runtime = 'nodejs';
@@ -49,11 +49,11 @@ export async function POST(req: Request) {
     return fail(400, 'That email address does not look right.', 'bad-email');
   }
 
-  const limit = takeToken(`subscribe:${clientKey(req)}`);
-  if (!limit.ok) {
+  const quota = await checkQuota(req, 'subscribe');
+  if (!quota.ok) {
     return NextResponse.json(
-      { ok: false, code: 'rate-limited', error: 'That is a lot of signups from one place. Try again later.' },
-      { status: 429, headers: { 'retry-after': String(limit.retryAfter) } }
+      { ok: false, code: 'rate-limited', error: quota.message },
+      { status: 429, headers: { 'retry-after': String(quota.retryAfter) } }
     );
   }
 

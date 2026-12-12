@@ -6,6 +6,7 @@ import type { Issue, Severity } from '@/lib/rules';
 import { track } from '@/lib/analytics';
 import { encodeSnapshot, snapshotFromResult } from '@/lib/share';
 import { SubscribeForm } from '@/components/SubscribeForm';
+import { CheckLinks } from '@/components/CheckLinks';
 
 type State =
   | { phase: 'idle' }
@@ -316,6 +317,7 @@ export function SiteAudit() {
           </div>
         </div>
 
+          <CheckLinks target={result.host} />
           <SubscribeForm context="report" checkedUrl={result.finalUrl} />
         </>
       )}
