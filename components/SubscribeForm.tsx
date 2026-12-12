@@ -33,6 +33,7 @@ const COPY: Record<Props['context'], { eyebrow: string; title: string; body: str
 export function SubscribeForm({ context, checkedUrl }: Props) {
   const [email, setEmail] = useState('');
   const [phase, setPhase] = useState<Phase>('idle');
+  const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
   const copy = COPY[context];
 
@@ -48,10 +49,11 @@ export function SubscribeForm({ context, checkedUrl }: Props) {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email, context, url: checkedUrl ?? '', company: '' }),
       });
-      const payload = (await res.json()) as { ok?: boolean; error?: string };
+      const payload = (await res.json()) as { ok?: boolean; pending?: boolean; error?: string };
 
       if (res.ok && payload.ok) {
         setPhase('done');
+        setPending(Boolean(payload.pending));
         track('subscribe_ok', { context });
         return;
       }
@@ -74,7 +76,9 @@ export function SubscribeForm({ context, checkedUrl }: Props) {
 
       {phase === 'done' ? (
         <p className="subscribe__done" role="status">
-          Got it. One email, when there is something worth sending.
+          {pending
+            ? 'One more step: open the link in the email we just sent, and you are on the list.'
+            : 'Got it. One email, when there is something worth sending.'}
         </p>
       ) : (
         <form className="subscribe__form" onSubmit={submit} noValidate>

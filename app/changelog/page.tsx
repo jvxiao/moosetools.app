@@ -10,6 +10,11 @@ export const metadata: Metadata = pageMeta({
 const entries = [
   {
     date: '2026-12-12',
+    title: 'Double opt-in, written but not armed',
+    body: 'The subscribe flow now sends a signed confirmation link and only records a confirmation when someone clicks it — which matters because a list you cannot send to is not a list. The token is an HMAC of the address, so no column, no migration, and clicking twice does not refresh the timestamp. Arming it takes two environment variables (Resend key and a from-address); until then the form behaves exactly as before rather than promising an email it cannot send.',
+  },
+  {
+    date: '2026-12-12',
     title: 'A free ten-page sample, and the quota is visible',
     body: 'One page tells you whether a page is fine. Ten tell you whether the template is. /sample/ reads the sitemap, picks ten URLs spread across it rather than the ten newest, runs the same checks, and reports the average with the worst page first. It also says which pages it skipped for time, instead of counting them as clean. While in there: the report now shows how many checks you have left this hour, which it had been computing and throwing away.',
   },

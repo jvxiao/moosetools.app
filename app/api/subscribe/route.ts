@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { checkQuota, cleanup, clientKey } from '@/lib/ratelimit';
 import { dbConfigured, hashIp, insertSubscriber } from '@/lib/db';
+import { mailConfigured, sendMail } from '@/lib/mail';
+import { confirmUrl } from '@/lib/token';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -80,6 +82,33 @@ export async function POST(req: Request) {
 
     if (saved.ok) {
       console.log('[subscribe] db ok', context, saved.isNew ? 'new' : 'duplicate');
+
+      // 配好发信就走双确认：先发一封带签名链接的信，confirmed_at 等点了链接才写。
+      // 没配就退回单确认——承诺「查收邮件」却发不出去，比不发更糟。
+      if (mailConfigured()) {
+        const origin = new URL(req.url).origin;
+        const link = confirmUrl(origin, email);
+        const mail = await sendMail({
+          to: email,
+          subject: 'Confirm your email for MooseTools',
+          replyTo: 'support@moosetools.app',
+          text: [
+            'Someone (hopefully you) asked to be on the MooseTools list.',
+            '',
+            'One click to confirm:',
+            link,
+            '',
+            'If it was not you, ignore this and nothing else happens. No address is mailed twice.',
+            '',
+            '— MooseTools',
+            'https://moosetools.app',
+          ].join('\n'),
+        });
+
+        // 邮件发失败仍然算订阅成功（邮箱已经在库里），但不能让前端说「去收信」
+        return NextResponse.json({ ok: true, pending: mail.ok });
+      }
+
       return NextResponse.json({ ok: true });
     }
 

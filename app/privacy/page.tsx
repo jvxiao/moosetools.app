@@ -56,7 +56,8 @@ export default function PrivacyPage() {
             <li>
               <strong>The email list.</strong> One optional field, on the report, the shared page
               and the pricing page. If you use it we store: the address, the page you submitted
-              from, the URL you were checking, and the timestamp. Nothing else. Repeats are ignored
+              from, the URL you were checking, and the timestamp. If you click the confirmation link we mail
+              you, that click adds one field: when it happened. Nothing else. Repeats are ignored
               rather than duplicated, so the list cannot show how often you came back.
             </li>
             <li>
