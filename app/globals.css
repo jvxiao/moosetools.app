@@ -1332,6 +1332,8 @@ a.card:hover {
   flex: none;
   display: grid;
   place-items: center;
+  /* 数字在小字号的等级标签之上，整组居中时视觉重心偏上；补 4px 让数字落回圆心 */
+  padding-top: 4px;
   width: 96px;
   height: 96px;
   border-radius: 50%;
