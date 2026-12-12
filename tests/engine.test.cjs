@@ -652,6 +652,109 @@ const sampleResult = {
     eq(await decodeSnapshot(broken), null, 'shape validation rejects partial objects');
   });
 
+  // ---- 邮箱落库（lib/db.ts）----
+  const db = require('../.tmp-audit/db.js');
+
+  const clearDbEnv = () => {
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    delete process.env.SUBSCRIBE_IP_SALT;
+  };
+  const stubFetch = (impl) => {
+    const previous = global.fetch;
+    global.fetch = impl;
+    return () => { global.fetch = previous; };
+  };
+  // 预期失败的用例会把 console.error 打满屏幕，这里临时静音
+  const quiet = async (fn) => {
+    const previous = console.error;
+    console.error = () => {};
+    try { return await fn(); } finally { console.error = previous; }
+  };
+  const row = { email: 'lead@studio.com', context: 'report', checkedUrl: 'https://x.dev/', ipHash: 'abc' };
+
+  check('db: table is namespaced', () => eq(db.TABLE, 'moose_subscribers', 'table name'));
+
+  await checkAsync('db: unconfigured returns not-configured instead of throwing', async () => {
+    clearDbEnv();
+    eq(db.dbConfigured(), false, 'configured');
+    const r = await db.insertSubscriber(row);
+    eq(r.ok, false, 'ok');
+    eq(r.code, 'not-configured', 'code');
+  });
+
+  await checkAsync('db: new row uses the namespaced endpoint and upsert header', async () => {
+    process.env.SUPABASE_URL = 'https://demo.supabase.co/';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'sb_secret_test';
+    let seen = null;
+    const restore = stubFetch(async (url, init) => {
+      seen = { url, init };
+      return { ok: true, status: 201, json: async () => [{ id: 'x' }] };
+    });
+    try {
+      const r = await db.insertSubscriber(row);
+      eq(r.ok, true, 'ok');
+      eq(r.isNew, true, 'isNew');
+      eq(seen.url, 'https://demo.supabase.co/rest/v1/moose_subscribers?on_conflict=email', 'url');
+      eq(seen.init.headers.apikey, 'sb_secret_test', 'apikey');
+      ok(seen.init.headers.prefer.includes('resolution=ignore-duplicates'), 'prefer');
+      ok(seen.init.headers.prefer.includes('return=representation'), 'prefer returns rows');
+      const sent = JSON.parse(seen.init.body)[0];
+      eq(sent.email, 'lead@studio.com', 'email');
+      eq(sent.checked_url, 'https://x.dev/', 'checked_url');
+      ok(sent.source === undefined, 'source left to the column default');
+    } finally { restore(); clearDbEnv(); }
+  });
+
+  await checkAsync('db: duplicate is success with isNew=false', async () => {
+    process.env.SUPABASE_URL = 'https://demo.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    const restore = stubFetch(async () => ({ ok: true, status: 201, json: async () => [] }));
+    try {
+      const r = await db.insertSubscriber(row);
+      eq(r.ok, true, 'ok');
+      eq(r.isNew, false, 'isNew');
+    } finally { restore(); clearDbEnv(); }
+  });
+
+  await checkAsync('db: rejected write surfaces the status', async () => {
+    process.env.SUPABASE_URL = 'https://demo.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    const restore = stubFetch(async () => ({ ok: false, status: 401, text: async () => '{"message":"bad key"}' }));
+    try {
+      const r = await quiet(() => db.insertSubscriber(row));
+      eq(r.ok, false, 'ok');
+      eq(r.code, 'upstream', 'code');
+      eq(r.status, 401, 'status');
+    } finally { restore(); clearDbEnv(); }
+  });
+
+  await checkAsync('db: network error is not a crash', async () => {
+    process.env.SUPABASE_URL = 'https://demo.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    const restore = stubFetch(async () => { throw new Error('socket hang up'); });
+    try {
+      const r = await quiet(() => db.insertSubscriber(row));
+      eq(r.ok, false, 'ok');
+      eq(r.code, 'upstream', 'code');
+    } finally { restore(); clearDbEnv(); }
+  });
+
+  check('db: ip is salted-hashed, and unsalted stores nothing', () => {
+    clearDbEnv();
+    eq(db.hashIp('1.2.3.4'), '', 'no salt means no hash');
+    process.env.SUBSCRIBE_IP_SALT = 'pepper';
+    const a = db.hashIp('1.2.3.4');
+    const b = db.hashIp('1.2.3.4');
+    const c = db.hashIp('1.2.3.5');
+    eq(a.length, 32, 'truncated to 32 chars');
+    ok(a === b, 'stable for the same ip');
+    ok(a !== c, 'different ip, different hash');
+    ok(!a.includes('1.2.3.4'), 'raw ip is not in the output');
+    eq(db.hashIp('unknown'), '', 'unknown ip is not stored');
+    clearDbEnv();
+  });
+
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail === 0 ? 0 : 1);
 })();

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cleanup, clientKey, takeToken } from '@/lib/ratelimit';
+import { dbConfigured, hashIp, insertSubscriber } from '@/lib/db';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -8,11 +9,11 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_EMAIL = 254;
 
 /**
- * 收邮箱这件事没有数据库。上游用一个 webhook 承接：
- *   SUBSCRIBE_WEBHOOK_URL=https://formspree.io/f/xxxxxxx   （免费 50 条/月，5 分钟能开通）
- * 也可以指向 Buttondown、Zapier、Google Apps Script，只要是收 JSON 的 POST。
+ * 收邮箱这件事没有自建服务，只有一层可替换的落点，按优先级：
+ *   1. Supabase（SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY）—— 表 moose_subscribers
+ *   2. 任意收 JSON 的 webhook（SUBSCRIBE_WEBHOOK_URL）—— Formspree / Zapier / Apps Script
  *
- * 没配就直接 503。宁可让访客看到「还没接好」并转去写信，
+ * 两个都没配就直接 503。宁可让访客看到「还没接好」并转去写信，
  * 也不要假装成功——那种顺利的假成功会把线索静默吞掉，最坏的一种 bug。
  */
 const WEBHOOK = process.env.SUBSCRIBE_WEBHOOK_URL;
@@ -56,7 +57,7 @@ export async function POST(req: Request) {
     );
   }
 
-  if (!WEBHOOK) {
+  if (!dbConfigured() && !WEBHOOK) {
     return fail(
       503,
       'Email capture is not wired up yet. Write to support@moosetools.app and you will get the same message.',
@@ -66,6 +67,36 @@ export async function POST(req: Request) {
 
   const context = typeof body.context === 'string' ? body.context.slice(0, 24) : 'unknown';
   const checkedUrl = typeof body.url === 'string' ? body.url.slice(0, 300) : '';
+
+  // 优先写库。写库失败不静默降级到 webhook：那会让同一批线索分散在两个地方，
+  // 而且失败原因被掩盖掉。直接报错，让人看得见。
+  if (dbConfigured()) {
+    const saved = await insertSubscriber({
+      email,
+      context,
+      checkedUrl,
+      ipHash: hashIp(clientKey(req)),
+    });
+
+    if (saved.ok) {
+      console.log('[subscribe] db ok', context, saved.isNew ? 'new' : 'duplicate');
+      return NextResponse.json({ ok: true });
+    }
+
+    return fail(
+      502,
+      'We could not save that. Try again in a moment, or write to support@moosetools.app.',
+      'upstream'
+    );
+  }
+
+  if (!WEBHOOK) {
+    return fail(
+      503,
+      'Email capture is not wired up yet. Write to support@moosetools.app and you will get the same message.',
+      'not-configured'
+    );
+  }
 
   try {
     const res = await fetch(WEBHOOK, {

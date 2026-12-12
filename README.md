@@ -25,16 +25,20 @@ All optional. Nothing here is required to build or run; each one switches a feat
 | `BING_SITE_VERIFICATION` | adds `msvalidate.01` | Bing Webmaster |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | loads Plausible and enables `track()` custom events | plausible.io (or self-hosted) |
 | `NEXT_PUBLIC_CF_BEACON` | loads Cloudflare Web Analytics, pageviews only | Cloudflare dashboard |
-| `SUBSCRIBE_WEBHOOK_URL` | where the email form forwards to | Formspree / Buttondown / Zapier |
+| `SUPABASE_URL` | where subscriber emails are stored | Supabase → Project settings → API |
+| `SUPABASE_SERVICE_ROLE_KEY` | server-side key for that write, **never** `NEXT_PUBLIC_` | same page (secret key) |
+| `SUBSCRIBE_IP_SALT` | salt for the stored IP hash; omit and no IP is stored | any random string |
+| `SUBSCRIBE_WEBHOOK_URL` | fallback when there is no database | Formspree / Buttondown / Zapier |
 
 Set **one** analytics provider. Both at once double-counts every visitor.
 
-`SUBSCRIBE_WEBHOOK_URL` is the one that matters commercially: without it `POST /api/subscribe`
-answers `503 not-configured` on purpose, and the form tells the visitor to email instead. A form
-that silently accepts an address nothing stores is worse than a form that admits it is not ready.
+Email capture has two interchangeable backends and checks them in this order: Supabase, then
+the webhook. With neither, `POST /api/subscribe` answers `503 not-configured` on purpose and the
+form tells the visitor to email instead — a form that silently accepts an address nothing stores
+is worse than a form that admits it is not ready.
 
 ```bash
-# local check of the whole subscribe path
+# local check of the whole subscribe path, no database needed
 SUBSCRIBE_WEBHOOK_URL=http://127.0.0.1:4400 npm run start
 ```
 
@@ -68,7 +72,7 @@ app/
   r/page.tsx                  shared result — decodes the report out of ?d=, no storage
   api/check/route.ts          POST /api/check → JSON audit result (nodejs runtime)
   api/inspect/[kind]/route.ts GET /api/inspect/<kind>?url= → one single-purpose check
-  api/subscribe/route.ts      POST /api/subscribe → forwards to SUBSCRIBE_WEBHOOK_URL
+  api/subscribe/route.ts      POST /api/subscribe → Supabase insert, or SUBSCRIBE_WEBHOOK_URL
   check/[kind]/page.tsx       six static pages from generateStaticParams (robots, sitemap,
                               redirect, hreflang, schema, og)
   tools/page.tsx              check index
@@ -90,6 +94,7 @@ lib/
   score.ts                    health score
   audit.ts                    fetch chain, SSRF guard, link probing, orchestration
   share.ts                    gzip + base64url snapshot in a URL, no database
+  db.ts                       subscriber insert via PostgREST + IP hashing
   analytics.ts                track(), the only place that touches the analytics global
   ratelimit.ts                one shared bucket for /api/check and /api/inspect/*
   inspect/core.ts             shared types, fetchText (one retry), SSRF normalisation
@@ -98,6 +103,8 @@ lib/
   site.ts / tools.ts / plans.ts
 tests/
   engine.test.cjs             plain node asserts, run against compiled lib/*.js
+supabase/
+  migrations/                 moose_-prefixed schema; run in the SQL editor
 ```
 
 ## The six single-purpose checks
