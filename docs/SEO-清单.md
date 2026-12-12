@@ -138,8 +138,12 @@ noindex 不等于没有社交标签。`/r/` 的 `generateMetadata` 会解开 `?d
 
 ## 七、技术侧自查（每月一次）
 
-1. `node scripts/build-og.mjs` —— 改了文案就重跑，否则分享卡还是旧标题
-2. `/check/og/?url=moosetools.app` —— 自己的分享卡有没有退化
-3. `/check/sitemap/?url=moosetools.app` —— 有没有 URL 变 404
+已经做成定时任务：`vercel.json` 里的 cron 每月 1 号 03:00 UTC 打 `/api/selfcheck/`，
+它自己做三件事——十页样本跑一遍看均分是否跌破 90、扫 sitemap 里每条 URL 看有没有 4xx/5xx、
+确认 sitemap 本身读得到。**只在有问题时发信**（`SELFCHECK_TO`），没配 `CRON_SECRET` 时该接口直接 503。
+
+想不等月初就查一次：`npm run selfcheck`（从 `.env` 读 `CRON_SECRET`）。
+原来手动的五条里，前三件已自动；剩下两件仍需人看：
+
 4. Lighthouse 移动端跑首页：LCP < 2.0s，CLS < 0.05（现在没有图片、没有字体、单 CSS，应该很轻松）
 5. GSC → 网页 → 「已发现但尚未编入索引」是否在涨。涨说明抓取预算被浪费，回头查 sitemap 里有没有死链

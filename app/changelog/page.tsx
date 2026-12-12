@@ -10,6 +10,11 @@ export const metadata: Metadata = pageMeta({
 const entries = [
   {
     date: '2026-12-12',
+    title: 'The site now checks itself, monthly',
+    body: 'Every rule this site sells is a rule it used to break: a page that quietly starts returning 500, a sitemap entry pointing at a URL that no longer exists, a score drifting down because a template changed. Checking those by hand was on a list, and lists like that get skipped. A cron now runs the same ten-page scan against this domain on the first of each month, verifies every sitemap URL still answers, and only writes to the owner when something is off — a monthly "all good" email stops being read after the second one. Timeouts are reported separately from error codes, so a flaky network is not mistaken for a broken site. Also removed: a preview script that served a stale static export of a version that no longer exists.',
+  },
+  {
+    date: '2026-12-12',
     title: 'Double opt-in, written but not armed',
     body: 'The subscribe flow now sends a signed confirmation link and only records a confirmation when someone clicks it — which matters because a list you cannot send to is not a list. The token is an HMAC of the address, so no column, no migration, and clicking twice does not refresh the timestamp. Arming it takes two environment variables (Resend key and a from-address); until then the form behaves exactly as before rather than promising an email it cannot send.',
   },
