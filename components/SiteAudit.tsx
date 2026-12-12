@@ -256,8 +256,9 @@ export function SiteAudit() {
 
           {result.issues.length === 0 ? (
             <div className="report__clean">
-              Nothing on the list fired. That is rare — usually it means this page is genuinely
-              tidy.
+              <strong>Nothing to fix.</strong> This page passed every check — title, description,
+              one H1, a canonical URL, indexable, alt text on images, internal links, redirects,
+              mixed content and structured data.
             </div>
           ) : (
             ORDER.map((severity) => {

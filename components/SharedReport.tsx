@@ -113,7 +113,11 @@ export function SharedReport() {
             </div>
 
             {grouped.length === 0 ? (
-              <div className="report__clean">Nothing on the list fired for this page.</div>
+              <div className="report__clean">
+                <strong>Nothing to fix.</strong> This page passed every check — title, description,
+                one H1, a canonical URL, indexable, alt text on images, internal links, redirects,
+                mixed content and structured data.
+              </div>
             ) : (
               grouped.map((group) => (
                 <section className="snap__group" key={group.severity}>
