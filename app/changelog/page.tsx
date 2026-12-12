@@ -9,6 +9,16 @@ export const metadata: Metadata = pageMeta({
 
 const entries = [
   {
+    date: '2026-12-12',
+    title: 'Shareable result links',
+    body: 'Every report now has a Copy link button. The report is compressed into the URL itself, so there is no account, no database row and nothing that expires — open it in a year and it still reads. A typical page comes out around 400 characters. Shared reports are marked noindex: they are for the client you sent it to, not for search results.',
+  },
+  {
+    date: '2026-12-12',
+    title: 'An email list that does not lie',
+    body: 'One optional field on the report, the shared page and the pricing page, for people who want the scheduled crawl when it exists. Addresses go into our own Postgres rather than a form service, repeats are ignored instead of duplicated, and IPs are stored only as a salted hash, or not at all. If the store is not configured the form says so and gives you an address to write to — a form that silently swallows an address is worse than one that admits it is not ready.',
+  },
+  {
     date: '2026-12-10',
     title: 'Six single-purpose checkers',
     body: 'robots.txt, sitemap, redirect chain, hreflang, structured data and link preview. Each one is a page you can paste a URL into and get a verdict with the fix written out — no signup, no email wall.',

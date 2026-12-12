@@ -11,10 +11,10 @@ export const dynamic = 'force-static';
  */
 const REVISED: Record<string, string> = {
   '/': '2026-12-10',
-  '/site-audit/': '2026-12-10',
+  '/site-audit/': '2026-12-12',
   '/tools/': '2026-12-10',
-  '/pricing/': '2026-12-10',
-  '/changelog/': '2026-12-10',
+  '/pricing/': '2026-12-12',
+  '/changelog/': '2026-12-12',
   '/about/': '2026-12-06',
   '/privacy/': '2026-12-06',
   '/terms/': '2026-12-06',
