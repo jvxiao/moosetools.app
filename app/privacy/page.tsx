@@ -6,7 +6,7 @@ import { pageMeta } from '@/lib/seo';
 export const metadata: Metadata = pageMeta({
   title: 'Privacy Policy',
   description:
-    'What MooseTools actually stores today: an optional email list, short-lived rate-limit counters, and server logs. No cookies, no advertising pixels, no accounts.',
+    'What MooseTools actually stores today: an optional email list, short-lived rate-limit counters, cookieless page counts, and server logs. No cookies, no advertising pixels, no accounts.',
   path: '/privacy/',
 });
 
@@ -29,7 +29,8 @@ export default function PrivacyPage() {
           <h1 className="page-head__title">Privacy policy</h1>
           <p className="page-head__sub">
             Short version: the check runs and the page you tested is not stored. The only thing you
-            can hand us is an email address, and you can make us delete it in one message.
+            can hand us is an email address, and you can make us delete it in one message. Traffic
+            is counted without cookies.
           </p>
         </div>
       </section>
@@ -48,6 +49,10 @@ export default function PrivacyPage() {
 
           <h2>2. What we collect today</h2>
           <ul>
+            <li>
+              <strong>Counts, not people.</strong> Page views and four named actions, held by
+              Umami without cookies or identifiers. Section 4 says exactly what is in them.
+            </li>
             <li>
               <strong>The email list.</strong> One optional field, on the report, the shared page
               and the pricing page. If you use it we store: the address, the page you submitted
@@ -87,19 +92,31 @@ export default function PrivacyPage() {
 
           <h2>4. Cookies and analytics</h2>
           <p>
-            This site sets no cookies. There is no consent banner because there is nothing to
-            consent to. If we add traffic measurement later, it will be a cookieless, single-site
-            tool that counts page views and the four things worth counting (a check started, a check
-            finished, a result shared, an email submitted) — and this section will say which one
-            before it goes live, not after.
+            This site sets no cookies, and there is no consent banner because there is nothing to
+            consent to.
+          </p>
+          <p>
+            Traffic is measured with Umami, a cookieless analytics service. It records the page URL,
+            the page you arrived from, and coarse browser, operating system, device type and
+            country. It sets no cookies, does not follow you to other sites, and does not
+            fingerprint the device. Alongside page views, four actions are counted: a check started,
+            a check finished, a result shared, and an email submitted.
+          </p>
+          <p>
+            Those events carry no address of yours and no address of the site you tested — the
+            finished-check event carries only the score, the grade and the number of issues found.
+            We keep this because the alternative is shipping blind: knowing that a hundred people
+            ran a check and four shared the result is the difference between fixing the copy and
+            guessing at it.
           </p>
 
           <h2>5. Who processes it</h2>
           <p>
             Processors only, and only what is necessary: our hosting provider serves the site and
-            runs the checker, and our database provider stores the email list. The database instance
-            is shared with a separate product we operate; the tables are separate, access is
-            server-side only, and no records are joined across the two.
+            runs the checker, our database provider stores the email list, and Umami Cloud stores
+            the page-view counts described above. The database instance is shared with a separate
+            product we operate; the tables are separate, access is server-side only, and no records
+            are joined across the two.
           </p>
           <p>
             There is no email marketing platform connected yet — if one is added, it will be named

@@ -40,7 +40,7 @@ export default function AboutPage() {
           <ul>
             <li>One page, one job. No workspace to set up before a tool works.</li>
             <li>The free tier stops at site size, not at feature count. Anything you can learn from one page stays free.</li>
-            <li>No ads, no ad networks, no cross-site tracking. Traffic measurement, when it arrives, will be cookieless and single-site.</li>
+            <li>No ads, no ad networks, no cross-site tracking. Traffic is counted by a cookieless, single-site tool.</li>
             <li>Cancel in two clicks and take your data with you as CSV.</li>
           </ul>
 
