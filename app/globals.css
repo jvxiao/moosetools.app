@@ -1014,14 +1014,19 @@ a.card:hover {
   padding-left: 0;
 }
 
+/* 用绝对定位的破折号，而不是 grid 的第二列。
+   grid 的写法只在 <li> 恰好是「一个节点」时才成立：一旦写成 <strong>标签</strong> + 正文，
+   正文会掉进第一列那个 14px 宽的格子，每行只剩一两个字。隐私页和条款页都是这种写法。 */
 .prose ul li {
-  display: grid;
-  grid-template-columns: 14px 1fr;
-  gap: 10px;
+  position: relative;
+  display: block;
+  padding-left: 24px;
 }
 
 .prose ul li::before {
   content: '—';
+  position: absolute;
+  left: 0;
   color: var(--dim);
 }
 

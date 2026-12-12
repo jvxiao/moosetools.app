@@ -17,7 +17,7 @@ export function Footer() {
             </Link>
             <p className="footer__brand-text">
               Page checks for people who ship sites for other people. Ten checks free on any URL,
-              full-site crawls on a schedule for $19. No ads, no tracking scripts, no forced
+              full-site crawls on a schedule for $19. No ads, no ad networks, no forced
               signup.
             </p>
           </div>

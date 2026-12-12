@@ -11,6 +11,7 @@
  * 数据库不可用时放行（fail-open）。限流是保护措施，不是功能本身；让它因为一次 500 就
  * 把所有检查挡在门外，比超发二十次更糟。降级期间仍有进程内那道闸，日志里会留下记录。
  */
+import { createHash } from 'node:crypto';
 import { dbConfigured, restBase, restKey } from '@/lib/db';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -52,6 +53,16 @@ export function clientKey(req: Request): string {
   const forwarded = req.headers.get('x-forwarded-for');
   if (forwarded) return forwarded.split(',')[0].trim();
   return req.headers.get('x-real-ip') ?? 'unknown';
+}
+
+/**
+ * 落在数据库里的桶名用 IP 的摘要，不用 IP 本身。
+ * 计数器要活两个小时，而隐私页上写的是「never the address」——那就别写地址。
+ * 有盐就加盐（同一份盐和邮箱表共用），没有盐也照样摘要，只是防不住枚举 IPv4。
+ */
+export function bucketKey(ip: string): string {
+  const salt = (process.env.SUBSCRIBE_IP_SALT ?? '').trim();
+  return createHash('sha256').update(`${salt}:${ip}`).digest('hex').slice(0, 24);
 }
 
 export function memoryTake(
@@ -145,7 +156,7 @@ export async function checkQuota(req: Request, scope: Scope = 'check'): Promise<
 
   // 两个计数并行打，总延迟等于一次往返
   const [byIp, bySite] = await Promise.all([
-    remoteHit(`${scope}:ip:${ip}`, policy.perHour),
+    remoteHit(`${scope}:ip:${bucketKey(ip)}`, policy.perHour),
     remoteHit(`${scope}:site`, policy.globalPerHour),
   ]);
 

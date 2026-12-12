@@ -87,15 +87,11 @@ const faqs = [
   },
 ];
 
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map((item) => ({
-    '@type': 'Question',
-    name: item.q,
-    acceptedAnswer: { '@type': 'Answer', text: item.a },
-  })),
-};
+// FAQPage 结构化数据 2026-12 移除。
+// Google 在 2023 年就停掉了普通站点的 FAQ rich result，只剩政府和医疗类站点还有；
+// 而自家 /check/schema/ 页面上写的就是这句话。一个卖 “告诉你怎么被索引” 的站点，
+// 首页挂着一段自己会标灰的标记，是最容易被人截图的那种自相矛盾。
+// 可见的 FAQ 区块保留 —— 那是给人看的，也是给答案引擎读的，不需要靠 JSON-LD。
 
 export default function HomePage() {
   return (
@@ -355,11 +351,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
     </>
   );
 }

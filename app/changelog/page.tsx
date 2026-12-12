@@ -10,6 +10,16 @@ export const metadata: Metadata = pageMeta({
 const entries = [
   {
     date: '2026-12-12',
+    title: 'The privacy policy now describes this site',
+    body: 'The old page was written as if accounts, Stripe and scheduled crawls already existed, and it never mentioned the one thing actually being collected: the email list. It has been rewritten around what is true today — an optional address, a salted hash of your IP on the form, hourly rate-limit counters keyed on a truncated hash rather than the address, and host logs. A new section lists what is not built yet, with a promise that this page changes before any of it goes live. Rate-limit buckets were switched to hashed keys at the same time, so the sentence about never storing addresses is not aspirational.',
+  },
+  {
+    date: '2026-12-12',
+    title: 'Dropped our own FAQ markup',
+    body: 'The homepage carried FAQPage JSON-LD, and the structured-data checker on this site points out that Google retired FAQ rich results for ordinary sites in 2023. A tool that sells advice on being indexed should not trip its own check. The visible FAQ stays — it is written for people, and answer engines read HTML fine without help — but the markup is gone.',
+  },
+  {
+    date: '2026-12-12',
     title: 'Shared links get a preview card',
     body: 'A shared result used to land in Slack as a naked URL with four hundred characters of base64 after it. The card is now drawn on demand from the report inside the link — the host, the score, the grade and the severity counts, 1200×630, cached forever because the link never changes. A broken link falls back to the site card instead of an empty frame.',
   },
