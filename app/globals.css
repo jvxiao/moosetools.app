@@ -1860,6 +1860,18 @@ a.card:hover {
     flex-direction: column;
   }
 
+  /* 44px 是桌面端的紧凑尺寸；手机上既不好点，13.5px 字号还会触发 iOS 聚焦自动放大。
+     输入框和按钮统一到 52px，字号提到 16px。 */
+  .audit__input {
+    height: 52px;
+    padding-inline: 16px;
+    font-size: 16px;
+  }
+
+  .audit__form .btn {
+    height: 52px;
+  }
+
   .report__facts,
   .check-list,
   .split {
