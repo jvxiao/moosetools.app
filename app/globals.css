@@ -1861,14 +1861,19 @@ a.card:hover {
   }
 
   /* 44px 是桌面端的紧凑尺寸；手机上既不好点，13.5px 字号还会触发 iOS 聚焦自动放大。
-     输入框和按钮统一到 52px，字号提到 16px。 */
+     输入框和按钮统一到 52px，字号提到 16px。
+     关键：基础规则的 flex:1 1 在纵向布局里会把 flex-basis 压成 0，
+     容器高度又是 auto，输入框会塌到内容高度（约 23px），height 完全失效。
+     移动端必须改成 flex:none，height 才作数。 */
   .audit__input {
+    flex: none;
     height: 52px;
     padding-inline: 16px;
     font-size: 16px;
   }
 
   .audit__form .btn {
+    flex: none;
     height: 52px;
   }
 
