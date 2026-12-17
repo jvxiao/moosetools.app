@@ -43,6 +43,12 @@ export const POLICIES = {
     globalPerHour: 60,
     message: 'Five sample scans an hour is the free limit. The scheduled crawl is the paid part.',
   },
+  // 短链写入：每条快照约 1KB，限制单 IP 刷库
+  share: {
+    perHour: 20,
+    globalPerHour: 300,
+    message: 'That is a lot of shared reports in one hour. Try again later.',
+  },
 } satisfies Record<string, Policy>;
 
 export type Scope = keyof typeof POLICIES;

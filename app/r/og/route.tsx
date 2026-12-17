@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { decodeSnapshot } from '@/lib/share';
+import { getShare } from '@/lib/shares';
 
 /**
  * 分享链接的预览卡。1200×630，Slack / X / iMessage 都按这个比例裁。
@@ -63,8 +64,13 @@ function dial(score: number, grade: string) {
 }
 
 export async function GET(request: Request) {
-  const encoded = new URL(request.url).searchParams.get('d') ?? '';
-  const snapshot = encoded ? await decodeSnapshot(encoded) : null;
+  const params = new URL(request.url).searchParams;
+  const encoded = params.get('d') ?? '';
+  const id = params.get('id') ?? '';
+
+  // 长链 ?d= 优先（旧链接、离线分享）；短链 ?id= 走数据库
+  let snapshot = encoded ? await decodeSnapshot(encoded) : null;
+  if (!snapshot && id) snapshot = await getShare(id);
 
   if (!snapshot) {
     return new Response(null, { status: 302, headers: { location: '/og/default.png' } });

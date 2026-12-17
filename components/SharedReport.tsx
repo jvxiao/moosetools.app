@@ -19,10 +19,20 @@ function gradeClass(grade: string) {
   return `score score--${grade.toLowerCase().replace(' ', '-')}`;
 }
 
-export function SharedReport() {
-  const [state, setState] = useState<State>({ phase: 'reading' });
+type Props = {
+  /** 服务端短链页（/r/[id]）直接把快照传进来；长链页留空，由组件解码 ?d=。 */
+  snapshot?: ShareSnapshot;
+  /** 短链快照存在服务端，说明文案要和「全在 URL 里」的长链区分开。 */
+  stored?: boolean;
+};
+
+export function SharedReport({ snapshot: initial, stored = false }: Props) {
+  const [state, setState] = useState<State>(
+    initial ? { phase: 'ready', snapshot: initial } : { phase: 'reading' }
+  );
 
   useEffect(() => {
+    if (initial) return;
     const encoded = new URLSearchParams(window.location.search).get('d');
     if (!encoded) {
       setState({ phase: 'empty' });
@@ -38,7 +48,7 @@ export function SharedReport() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [initial]);
 
   if (state.phase === 'reading') {
     return (
@@ -109,8 +119,9 @@ export function SharedReport() {
             </div>
 
             <div className="snap__note">
-              This is a snapshot: the page as it looked when it was checked, frozen in the link. No
-              account, no tracking, nothing stored on our side.
+              {stored
+                ? 'This is a snapshot: the page as it looked when it was checked. It is stored on MooseTools so the link stays short. No account and no email is attached to it.'
+                : 'This is a snapshot: the page as it looked when it was checked, frozen in the link. No account, no tracking, nothing stored on our side.'}
             </div>
 
             {grouped.length === 0 ? (

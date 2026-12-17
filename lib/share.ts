@@ -123,7 +123,7 @@ export async function encodeSnapshot(snapshot: ShareSnapshot): Promise<string> {
   return `1${toUrlSafe(bytesToB64(raw))}`;
 }
 
-function isSnapshot(value: unknown): value is ShareSnapshot {
+export function isSnapshot(value: unknown): value is ShareSnapshot {
   if (!value || typeof value !== 'object') return false;
   const snap = value as Partial<ShareSnapshot>;
   return (

@@ -83,8 +83,11 @@ export default function PrivacyPage() {
           <p>
             The page you submit is fetched by our server, analysed in memory and discarded. It is
             not saved as a project, not queued for later, and not attached to your email address if
-            you also left one. A shared result lives entirely inside its own URL — the link
-            contains the report, compressed, and we store nothing on our side to serve it.
+            you also left one. A shared result is either carried entirely inside its own URL (the
+            compressed report in the link), or, when the short link is used, stored as a snapshot
+            in our database so the link stays short. The stored snapshot contains only the page
+            URL, score and findings — no email address, no IP address, and no account is attached to
+            it.
           </p>
           <p>
             No accounts, no passwords, no payment details, no advertising pixels, no cross-site

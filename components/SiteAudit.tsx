@@ -129,24 +129,54 @@ export function SiteAudit() {
   const share = useCallback(async () => {
     if (!result) return;
     setShareState('making');
-    try {
-      const encoded = await encodeSnapshot(snapshotFromResult(result));
-      const link = `${window.location.origin}/r/?d=${encoded}`;
-      setShareUrl(link);
+    const snapshot = snapshotFromResult(result);
 
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(link);
-        setShareState('copied');
-        track('share_copied', { grade: result.grade });
-        window.setTimeout(() => setShareState('idle'), 2600);
+    // 优先短链：快照存库，链接只有 /r/xxxxxxxx，聊天软件不会截断。
+    // 接口不可用（未配数据库、限流、网络抖动）时退回 ?d= 长链，分享不中断。
+    let link = '';
+    let isShort = false;
+    try {
+      const res = await fetch('/api/share', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ snapshot }),
+      });
+      if (res.ok) {
+        const data = (await res.json().catch(() => null)) as { id?: string; url?: string } | null;
+        if (data?.id && data.url) {
+          link = `${window.location.origin}${data.url}`;
+          isShort = true;
+        }
+      }
+    } catch {
+      // 落到长链
+    }
+
+    if (!link) {
+      try {
+        const encoded = await encodeSnapshot(snapshot);
+        link = `${window.location.origin}/r/?d=${encoded}`;
+      } catch {
+        setShareState('manual');
         return;
       }
-
-      // 剪贴板被拒（非安全上下文、权限关闭）时退回手动复制
-      setShareState('manual');
-    } catch {
-      setShareState('manual');
     }
+
+    setShareUrl(link);
+
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(link);
+        setShareState('copied');
+        track('share_copied', { grade: result.grade, kind: isShort ? 'short' : 'long' });
+        window.setTimeout(() => setShareState('idle'), 2600);
+        return;
+      } catch {
+        // 剪贴板被拒时退回手动复制
+      }
+    }
+
+    setShareState('manual');
   }, [result]);
 
   return (
@@ -293,8 +323,9 @@ export function SiteAudit() {
                   : 'Copy link to this result'}
             </button>
             <p className="report__share-note">
-              The link carries the report itself. Whoever opens it sees this exact snapshot — no
-              account, nothing stored on our side.
+              The short link stores this snapshot so it stays easy to paste into chat or email. If
+              the share service is unavailable, a long link carries the report inside the URL
+              instead.
             </p>
             {shareState === 'manual' && (
               <input

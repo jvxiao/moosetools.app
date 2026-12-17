@@ -771,6 +771,101 @@ const sampleResult = {
     clearDbEnv();
   });
 
+  const shares = require('../.tmp-audit/shares.js');
+  const validSnapshot = {
+    v: 1,
+    u: 'https://example.com/services',
+    h: 'example.com',
+    s: 82,
+    g: 'Good',
+    c: { h: 1, m: 0, l: 0 },
+    t: '2026-12-17',
+    i: [{ id: 'title', l: 'Title', se: 'high', d: 'Too short' }],
+  };
+
+  check('shares: ids are 8 base62 chars and unique', () => {
+    const seen = new Set();
+    for (let n = 0; n < 100; n += 1) {
+      const id = shares.newShareId();
+      ok(/^[A-Za-z0-9]{8}$/.test(id), `id shape: ${id}`);
+      seen.add(id);
+    }
+    eq(seen.size, 100, 'no collisions in 100 ids');
+  });
+
+  check('shares: id validation rejects injection and wrong lengths', () => {
+    ok(shares.isValidShareId('abc123'), '6 chars ok');
+    ok(shares.isValidShareId('A1b2C3d4'), '8 chars ok');
+    ok(!shares.isValidShareId('abc'), 'too short');
+    ok(!shares.isValidShareId('a'.repeat(13)), 'too long');
+    ok(!shares.isValidShareId('a/bc'), 'slash rejected');
+    ok(!shares.isValidShareId('a.bc'), 'dot rejected');
+    ok(!shares.isValidShareId("a' OR 1=1"), 'quote rejected');
+  });
+
+  await checkAsync('shares: unconfigured returns not-configured', async () => {
+    clearDbEnv();
+    const r = await shares.createShare(validSnapshot);
+    eq(r.ok, false, 'ok');
+    eq(r.code, 'not-configured', 'code');
+  });
+
+  await checkAsync('shares: create posts to moose_shares with the snapshot', async () => {
+    process.env.SUPABASE_URL = 'https://demo.supabase.co/';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    let seen = null;
+    const restore = stubFetch(async (url, init) => {
+      seen = { url, init };
+      return { ok: true, status: 201, text: async () => '', json: async () => [] };
+    });
+    try {
+      const r = await shares.createShare(validSnapshot);
+      eq(r.ok, true, 'ok');
+      ok(/^[A-Za-z0-9]{8}$/.test(r.id), 'returned id');
+      ok(seen.url.includes('/rest/v1/moose_shares'), 'table endpoint');
+      const sent = JSON.parse(seen.init.body)[0];
+      eq(sent.id, r.id, 'id echoed in body');
+      eq(sent.payload.h, 'example.com', 'payload stored as jsonb');
+    } finally { restore(); clearDbEnv(); }
+  });
+
+  await checkAsync('shares: primary-key collision retries with a new id', async () => {
+    process.env.SUPABASE_URL = 'https://demo.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    let calls = 0;
+    const restore = stubFetch(async () => {
+      calls += 1;
+      if (calls === 1) return { ok: false, status: 409, text: async () => 'duplicate' };
+      return { ok: true, status: 201, text: async () => '', json: async () => [] };
+    });
+    try {
+      const r = await shares.createShare(validSnapshot);
+      eq(r.ok, true, 'ok after retry');
+      eq(calls, 2, 'retried once');
+    } finally { restore(); clearDbEnv(); }
+  });
+
+  await checkAsync('shares: getShare reads payload and rejects bad ids', async () => {
+    clearDbEnv();
+    eq(await shares.getShare('bad/id'), null, 'bad id short-circuits');
+
+    process.env.SUPABASE_URL = 'https://demo.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    const restore = stubFetch(async (url) => {
+      if (url.includes('missing')) return { ok: true, status: 200, json: async () => [] };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => [{ payload: validSnapshot }],
+      };
+    });
+    try {
+      const found = await shares.getShare('abc12345');
+      eq(found?.h, 'example.com', 'payload round-trips');
+      eq(await shares.getShare('missing1'), null, 'empty row is null');
+    } finally { restore(); clearDbEnv(); }
+  });
+
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail === 0 ? 0 : 1);
 })();

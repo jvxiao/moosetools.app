@@ -9,6 +9,16 @@ export const metadata: Metadata = pageMeta({
 
 const entries = [
   {
+    date: '2026-12-17',
+    title: 'Shared links are short again',
+    body: 'A report with several findings produced a link long enough to be cut off by chat apps and email clients. Sharing now stores the snapshot and returns a /r/xxxxxxxx short link; the long URL still works as a fallback when the database is unavailable, and every old link keeps opening. The stored snapshot contains only the page URL, score and findings — no email or IP is attached, and the privacy page says so. The share endpoint is rate-limited like the other write endpoints.',
+  },
+  {
+    date: '2026-12-17',
+    title: 'The URL field on mobile no longer collapses',
+    body: 'On narrow screens the input was shrinking to its content height because the flex basis was zero inside a vertical form, so the height rule was being overridden. It now keeps a comfortable 52px tap target, and the same fix applies to the ten-page sample form.',
+  },
+  {
     date: '2026-12-12',
     title: 'The site now checks itself, monthly',
     body: 'Every rule this site sells is a rule it used to break: a page that quietly starts returning 500, a sitemap entry pointing at a URL that no longer exists, a score drifting down because a template changed. Checking those by hand was on a list, and lists like that get skipped. A cron now runs the same ten-page scan against this domain on the first of each month, verifies every sitemap URL still answers, and only writes to the owner when something is off — a monthly "all good" email stops being read after the second one. Timeouts are reported separately from error codes, so a flaky network is not mistaken for a broken site. Also removed: a preview script that served a stale static export of a version that no longer exists.',
