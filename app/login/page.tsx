@@ -19,9 +19,11 @@ export default async function LoginPage({
   return (
     <section className="section">
       <div className="container container--narrow">
-        <span className="eyebrow">Account</span>
-        <h1 className="login__title">Sign in</h1>
-        <p className="login__lead">Sign in to your MooseTools account.</p>
+        <div className="auth-head">
+          <span className="eyebrow">Account</span>
+          <h1 className="login__title">Sign in</h1>
+          <p className="login__lead">Welcome back. Sign in to your MooseTools account.</p>
+        </div>
         <LoginForm error={error} />
       </div>
     </section>

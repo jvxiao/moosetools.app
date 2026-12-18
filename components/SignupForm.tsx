@@ -58,51 +58,60 @@ export function SignupForm() {
   }
 
   return (
-    <div className="login">
+    <div className="auth-card">
       <form className="login__form" onSubmit={submit} noValidate>
-        <label className="sr-only" htmlFor="signup-email">
-          Email address
-        </label>
-        <input
-          id="signup-email"
-          className="login__input"
-          type="email"
-          name="email"
-          autoComplete="email"
-          placeholder="you@studio.com"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
-        />
-        <label className="sr-only" htmlFor="signup-password">
-          Password
-        </label>
-        <input
-          id="signup-password"
-          className="login__input"
-          type="password"
-          name="password"
-          autoComplete="new-password"
-          placeholder={`At least ${MIN_PASSWORD} characters`}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-        />
-        <label className="sr-only" htmlFor="signup-confirm">
-          Confirm password
-        </label>
-        <input
-          id="signup-confirm"
-          className="login__input"
-          type="password"
-          name="confirm"
-          autoComplete="new-password"
-          placeholder="Repeat password"
-          value={confirm}
-          onChange={(event) => setConfirm(event.target.value)}
-          required
-        />
-        <button className="btn btn--primary" type="submit" disabled={phase === 'sending'}>
+        <div className="field">
+          <label className="login__label" htmlFor="signup-email">
+            Email
+          </label>
+          <input
+            id="signup-email"
+            className="login__input"
+            type="email"
+            name="email"
+            autoComplete="email"
+            placeholder="you@studio.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+          />
+        </div>
+
+        <div className="field">
+          <label className="login__label" htmlFor="signup-password">
+            Password
+          </label>
+          <input
+            id="signup-password"
+            className="login__input"
+            type="password"
+            name="password"
+            autoComplete="new-password"
+            placeholder={`At least ${MIN_PASSWORD} characters`}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+          />
+        </div>
+
+        <div className="field">
+          <label className="login__label" htmlFor="signup-confirm">
+            Confirm password
+          </label>
+          <input
+            id="signup-confirm"
+            className="login__input"
+            type="password"
+            name="confirm"
+            autoComplete="new-password"
+            placeholder="Repeat password"
+            value={confirm}
+            onChange={(event) => setConfirm(event.target.value)}
+            required
+          />
+        </div>
+
+        <button className="btn btn--primary btn--block" type="submit" disabled={phase === 'sending'}>
           {phase === 'sending' ? 'Creating account…' : 'Create account'}
         </button>
       </form>

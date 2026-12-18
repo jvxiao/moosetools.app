@@ -16,7 +16,6 @@ export const site = {
 } as const;
 
 export const navLinks = [
-  { href: '/site-audit/', label: 'Page check' },
   { href: '/tools/', label: 'Tools' },
   { href: '/pricing/', label: 'Pricing' },
   { href: '/changelog/', label: 'Changelog' },

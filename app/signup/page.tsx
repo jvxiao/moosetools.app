@@ -13,12 +13,14 @@ export default function SignupPage() {
   return (
     <section className="section">
       <div className="container container--narrow">
-        <span className="eyebrow">Account</span>
-        <h1 className="login__title">Create an account</h1>
-        <p className="login__lead">
-          New accounts start with 25 credits, reserved for scheduled crawls. Single-page checks
-          stay free.
-        </p>
+        <div className="auth-head">
+          <span className="eyebrow">Account</span>
+          <h1 className="login__title">Create an account</h1>
+          <p className="login__lead">
+            New accounts start with 25 credits, reserved for scheduled crawls. Single-page checks
+            stay free.
+          </p>
+        </div>
         <SignupForm />
       </div>
     </section>

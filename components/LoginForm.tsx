@@ -49,37 +49,43 @@ export function LoginForm({ error }: { error?: string }) {
   }
 
   return (
-    <div className="login">
+    <div className="auth-card">
       <form className="login__form" onSubmit={submit} noValidate>
-        <label className="sr-only" htmlFor="login-email">
-          Email address
-        </label>
-        <input
-          id="login-email"
-          className="login__input"
-          type="email"
-          name="email"
-          autoComplete="email"
-          placeholder="you@studio.com"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
-        />
-        <label className="sr-only" htmlFor="login-password">
-          Password
-        </label>
-        <input
-          id="login-password"
-          className="login__input"
-          type="password"
-          name="password"
-          autoComplete="current-password"
-          placeholder="Password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-        />
-        <button className="btn btn--primary" type="submit" disabled={phase === 'sending'}>
+        <div className="field">
+          <label className="login__label" htmlFor="login-email">
+            Email
+          </label>
+          <input
+            id="login-email"
+            className="login__input"
+            type="email"
+            name="email"
+            autoComplete="email"
+            placeholder="you@studio.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+          />
+        </div>
+
+        <div className="field">
+          <label className="login__label" htmlFor="login-password">
+            Password
+          </label>
+          <input
+            id="login-password"
+            className="login__input"
+            type="password"
+            name="password"
+            autoComplete="current-password"
+            placeholder="Your password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+          />
+        </div>
+
+        <button className="btn btn--primary btn--block" type="submit" disabled={phase === 'sending'}>
           {phase === 'sending' ? 'Signing in…' : 'Sign in'}
         </button>
       </form>

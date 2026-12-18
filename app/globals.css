@@ -3280,9 +3280,23 @@ a.card:hover {
    Account · sign in & account page
    ========================================================================== */
 
-.login {
-  max-width: 420px;
-  margin-top: 28px;
+.auth-card {
+  max-width: 400px;
+  margin: 28px auto 0;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+}
+
+.auth-head {
+  text-align: center;
+}
+
+.auth-head .login__lead {
+  max-width: 36ch;
+  margin-inline: auto;
 }
 
 .login__title {
@@ -3298,8 +3312,19 @@ a.card:hover {
 .login__form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 28px;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login__label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .login__input {
@@ -3308,7 +3333,7 @@ a.card:hover {
   padding-inline: 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--ink);
   font: inherit;
   font-size: 16px;
@@ -3320,18 +3345,16 @@ a.card:hover {
 
 .login__input:focus-visible {
   outline: none;
-  border-color: var(--line-strong);
-}
-
-.login__done {
-  margin-top: 28px;
-  font-size: 0.9375rem;
-  line-height: 1.7;
-  color: var(--moss);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .login__error {
   margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(232, 112, 95, 0.35);
+  border-radius: var(--radius-sm);
+  background: rgba(232, 112, 95, 0.08);
   font-size: 0.8125rem;
   color: var(--danger);
 }
@@ -3672,21 +3695,8 @@ a.card:hover {
   }
 }
 
-@media (min-width: 760px) {
-  .login__form {
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .login__input {
-    flex: 1;
-    height: 48px;
-    font-size: 0.9375rem;
-  }
-}
-
 .login__alt {
-  margin-top: 16px;
+  margin-top: 18px;
   font-size: 0.875rem;
   color: var(--muted);
 }
