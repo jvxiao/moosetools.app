@@ -18,8 +18,14 @@ export type PlanLimits = {
   whiteLabel: boolean;
 };
 
+/**
+ * 一次爬取批次（手动或定时）消耗的积分。免费单页检查不扣费；
+ * 积分只留给站点爬取（注册赠送 25，见 moose_users 默认值）。
+ */
+export const CREDITS_PER_CRAWL = 5;
+
 export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
-  free: { maxSites: 0, maxPages: 0, schedule: 'weekly', historyDays: 0, whiteLabel: false },
+  free: { maxSites: 0, maxPages: 0, schedule: 'weekly', historyDays: 30, whiteLabel: false },
   solo: { maxSites: 10, maxPages: 500, schedule: 'weekly', historyDays: 90, whiteLabel: false },
   agency: { maxSites: 50, maxPages: 500, schedule: 'daily', historyDays: 730, whiteLabel: true },
 };

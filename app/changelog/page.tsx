@@ -10,6 +10,11 @@ export const metadata: Metadata = pageMeta({
 const entries = [
   {
     date: '2026-12-18',
+    title: 'Credits charge per crawl, history ages out, email is confirmed',
+    body: 'A crawl batch now charges credits before it runs: five per manual or scheduled crawl, and a site with an empty balance is skipped instead of crawled. Single-page checks stay free and still do not spend anything. Old history is pruned on the plan\'s retention window — 30 days free, 90 Solo, 730 Agency — by a daily cleanup cron; stored share snapshots are kept because a sent link stays valid. New accounts confirm their email through a signed link before sign-in; if the mail provider is not configured, the flow falls back to direct confirmation instead of locking the account out. Checkout, white-label branding and emailed client reports remain on the roadmap.',
+  },
+  {
+    date: '2026-12-18',
     title: 'Pro layer: watched sites, scheduled crawls, change diff',
     body: 'Paid accounts can add sites to a watched list and run a full-site crawl (up to the plan\'s page budget), reading the sitemap and internal links the same way the free sample does. Re-runs follow the plan\'s weekly or daily schedule, and each report compares against the previous crawl: issues fixed, issues still open, issues new this round, plus page score moves. The report page shows the per-page findings, a printable view, and CSV export on the Agency plan. Access is gated by the account\'s plan field; there is no checkout yet. White-label branding and emailed client reports are still on the roadmap, not shipped.',
   },

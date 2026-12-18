@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { track } from '@/lib/analytics';
 
-type Phase = 'idle' | 'sending' | 'error';
+type Phase = 'idle' | 'sending' | 'error' | 'sent';
 
 const MIN_PASSWORD = 8;
 
@@ -40,11 +40,16 @@ export function SignupForm() {
         body: JSON.stringify({ email, password }),
       });
       const payload = (await res.json().catch(() => null)) as
-        | { ok?: boolean; error?: string }
+        | { ok?: boolean; error?: string; needsConfirmation?: boolean }
         | null;
 
       if (res.ok && payload?.ok) {
         track('auth_signup');
+        if (payload.needsConfirmation) {
+          setPhase('sent');
+          setMessage('We sent a confirmation link to your inbox. Confirm it, then sign in.');
+          return;
+        }
         window.location.href = '/dashboard/';
         return;
       }
@@ -122,6 +127,11 @@ export function SignupForm() {
 
       {phase === 'error' && message && (
         <p className="login__error" role="alert">
+          {message}
+        </p>
+      )}
+      {phase === 'sent' && message && (
+        <p className="login__notice" role="status">
           {message}
         </p>
       )}

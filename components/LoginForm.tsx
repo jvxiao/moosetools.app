@@ -4,10 +4,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { track } from '@/lib/analytics';
 
-type Phase = 'idle' | 'sending' | 'error';
+type Phase = 'idle' | 'sending' | 'error' | 'resent';
 
 const ERROR_COPY: Record<string, string> = {
   invalid: 'Email or password is incorrect.',
+  'email-not-confirmed': 'Confirm your email before signing in.',
   disabled: 'Sign-in is not switched on in this environment yet.',
   error: 'We could not sign you in. Try again, or write to support@moosetools.app.',
 };
@@ -16,7 +17,26 @@ export function LoginForm({ error }: { error?: string }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [phase, setPhase] = useState<Phase>('idle');
+  const [code, setCode] = useState('');
   const [message, setMessage] = useState(error && ERROR_COPY[error] ? ERROR_COPY[error] : '');
+
+  async function resend() {
+    if (!email) return;
+    setPhase('sending');
+    setMessage('');
+    try {
+      await fetch('/api/auth/resend', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      setPhase('resent');
+      setMessage('Another confirmation link has been sent to your inbox.');
+    } catch {
+      setPhase('error');
+      setMessage('Could not resend the link. Check your connection and try again.');
+    }
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -31,7 +51,7 @@ export function LoginForm({ error }: { error?: string }) {
         body: JSON.stringify({ email, password }),
       });
       const payload = (await res.json().catch(() => null)) as
-        | { ok?: boolean; error?: string }
+        | { ok?: boolean; error?: string; code?: string }
         | null;
 
       if (res.ok && payload?.ok) {
@@ -40,8 +60,9 @@ export function LoginForm({ error }: { error?: string }) {
         return;
       }
 
+      setCode(payload?.code ?? 'error');
       setPhase('error');
-      setMessage(payload?.error ?? 'That did not go through. Try again in a moment.');
+      setMessage(payload?.error ?? ERROR_COPY[payload?.code ?? 'error'] ?? 'That did not go through. Try again in a moment.');
     } catch {
       setPhase('error');
       setMessage('Could not reach the server. Check your connection and try again.');
@@ -96,6 +117,16 @@ export function LoginForm({ error }: { error?: string }) {
 
       {phase === 'error' && message && (
         <p className="login__error" role="alert">
+          {message}
+        </p>
+      )}
+      {phase === 'error' && code === 'email-not-confirmed' && (
+        <button className="login__resend" type="button" onClick={resend}>
+          Resend confirmation link
+        </button>
+      )}
+      {phase === 'resent' && message && (
+        <p className="login__notice" role="status">
           {message}
         </p>
       )}

@@ -4,9 +4,10 @@
  */
 import { NextResponse } from 'next/server';
 import { getSession, type Session } from '@/lib/session';
-import { isPro, limitsFor } from '@/lib/limits';
+import { isPro, limitsFor, CREDITS_PER_CRAWL } from '@/lib/limits';
 import { listCrawls, listSites, type SiteRow } from '@/lib/sites';
 import { runCrawl } from '@/lib/crawl';
+import { spendCredits } from '@/lib/users';
 import { checkQuota, cleanup } from '@/lib/ratelimit';
 
 export const runtime = 'nodejs';
@@ -90,6 +91,25 @@ export async function POST(req: Request) {
   }
 
   const limits = limitsFor(session.user.plan);
+
+  const spend = await spendCredits(session.email, CREDITS_PER_CRAWL);
+  if (!spend.ok) {
+    if (spend.code === 'insufficient') {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: 'insufficient-credits',
+          error: `A crawl costs ${CREDITS_PER_CRAWL} credits and your balance is lower.`,
+        },
+        { status: 402 }
+      );
+    }
+    return NextResponse.json(
+      { ok: false, code: spend.code, error: 'Could not charge credits for this crawl.' },
+      { status: spend.code === 'not-configured' ? 503 : 502 }
+    );
+  }
+
   const outcome = await runCrawl({
     email: session.email,
     siteId: site.id,

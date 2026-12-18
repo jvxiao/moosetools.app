@@ -911,7 +911,7 @@ const sampleResult = {
   await checkAsync('users: unconfigured returns not-configured', async () => {
     clearDbEnv();
     delete process.env.SUPABASE_SERVICE_KEY;
-    const created = await users.createAccount('x@y.com', 'scrypt:a:b');
+    const created = await users.createPendingAccount('x@y.com', 'scrypt:a:b');
     eq(created.ok, false, 'create not ok');
     eq(created.code, 'not-configured', 'code');
     const authed = await users.authenticate('x@y.com', 'whatever');
@@ -920,7 +920,7 @@ const sampleResult = {
     eq(await users.findUserByEmail('x@y.com'), null, 'find returns null');
   });
 
-  await checkAsync('users: createAccount stores a hash, not the plaintext', async () => {
+  await checkAsync('users: createPendingAccount stores a hash, not the plaintext', async () => {
     process.env.SUPABASE_URL = 'https://demo.supabase.co';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
     let seen = null;
@@ -944,11 +944,12 @@ const sampleResult = {
       };
     });
     try {
-      const r = await users.createAccount('x@y.com', 'scrypt:a:b');
+      const r = await users.createPendingAccount('x@y.com', 'scrypt:a:b');
       eq(r.ok, true, 'ok');
       eq(r.user.credits, 25, 'credits');
       const sent = JSON.parse(seen.init.body)[0];
       eq(sent.password_hash, 'scrypt:a:b', 'hash stored');
+      eq(sent.email_confirmed_at, null, 'stays unconfirmed');
       ok(!JSON.stringify(sent).includes('correct-horse'), 'plaintext not sent');
     } finally { restore(); clearDbEnv(); delete process.env.SUPABASE_SERVICE_KEY; }
   });
@@ -983,6 +984,56 @@ const sampleResult = {
       const bad = await users.authenticate('x@y.com', 'nope-456');
       eq(bad.ok, false, 'wrong password rejected');
       eq(bad.code, 'invalid', 'invalid code');
+    } finally { restore(); clearDbEnv(); delete process.env.SUPABASE_SERVICE_KEY; }
+  });
+
+  await checkAsync('users: spendCredits rejects insufficient balance without patching', async () => {
+    process.env.SUPABASE_URL = 'https://demo.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    let patched = false;
+    const restore = stubFetch(async (url, init) => {
+      if ((init?.method ?? 'GET') === 'GET') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            { id: 'u1', email: 'x@y.com', credits: 3, plan: 'free', password_hash: 'h', created_at: '2026-12-18T00:00:00Z', last_login_at: null, email_confirmed_at: null },
+          ],
+        };
+      }
+      patched = true;
+      return { ok: true, status: 200, json: async () => [] };
+    });
+    try {
+      const r = await quiet(() => users.spendCredits('x@y.com', 5));
+      eq(r.ok, false, 'not ok');
+      eq(r.code, 'insufficient', 'insufficient');
+      eq(patched, false, 'no patch on insufficient');
+    } finally { restore(); clearDbEnv(); delete process.env.SUPABASE_SERVICE_KEY; }
+  });
+
+  await checkAsync('users: spendCredits deducts and returns the new balance', async () => {
+    process.env.SUPABASE_URL = 'https://demo.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    let seen = null;
+    const restore = stubFetch(async (url, init) => {
+      if ((init?.method ?? 'GET') === 'GET') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            { id: 'u1', email: 'x@y.com', credits: 10, plan: 'free', password_hash: 'h', created_at: '2026-12-18T00:00:00Z', last_login_at: null, email_confirmed_at: null },
+          ],
+        };
+      }
+      seen = { url, init };
+      return { ok: true, status: 200, json: async () => [] };
+    });
+    try {
+      const r = await users.spendCredits('x@y.com', 5);
+      eq(r.ok, true, 'ok');
+      eq(r.credits, 5, 'new balance');
+      eq(JSON.parse(seen.init.body).credits, 5, 'patch credits');
     } finally { restore(); clearDbEnv(); delete process.env.SUPABASE_SERVICE_KEY; }
   });
 
@@ -1092,6 +1143,17 @@ const sampleResult = {
     eq(limits.planAtLeast('solo', 'solo'), true, 'solo >= solo');
     eq(limits.planAtLeast('free', 'solo'), false, 'free < solo');
     eq(limits.planAtLeast('solo', 'agency'), false, 'solo < agency');
+  });
+
+  // ---- 历史保留（lib/retention.ts）----
+  const retention = require('../.tmp-audit/retention.js');
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  check('retention: cutoff matches the plan retention days', () => {
+    const now = new Date('2026-12-18T00:00:00Z');
+    eq(Math.round((now - retention.retentionCutoff('free', now)) / DAY_MS), 30, 'free 30 days');
+    eq(Math.round((now - retention.retentionCutoff('solo', now)) / DAY_MS), 90, 'solo 90 days');
+    eq(Math.round((now - retention.retentionCutoff('agency', now)) / DAY_MS), 730, 'agency 730 days');
   });
 
   // ---- 爬取对比（lib/diff.ts）----

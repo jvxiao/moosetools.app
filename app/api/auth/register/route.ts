@@ -2,7 +2,9 @@ import { NextResponse } from 'next/server';
 import { checkQuota, cleanup } from '@/lib/ratelimit';
 import { dbConfigured } from '@/lib/db';
 import { hashPassword } from '@/lib/password';
-import { createAccount } from '@/lib/users';
+import { createPendingAccount, confirmEmail } from '@/lib/users';
+import { accountConfirmUrl } from '@/lib/token';
+import { mailConfigured, sendMail } from '@/lib/mail';
 import { SESSION_COOKIE, sessionToken, sessionCookieOptions } from '@/lib/auth';
 
 export const runtime = 'nodejs';
@@ -61,7 +63,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, code: 'upstream' }, { status: 502 });
   }
 
-  const result = await createAccount(email, passwordHash);
+  const result = await createPendingAccount(email, passwordHash);
   if (!result.ok) {
     if (result.code === 'duplicate') {
       return NextResponse.json(
@@ -73,7 +75,37 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, code: 'upstream' }, { status: 502 });
   }
 
-  const res = NextResponse.json({ ok: true, email: result.user.email });
+  // 配了邮件渠道就发确认信，确认前不发会话 cookie；没配邮件渠道时退回旧行为，
+  // 否则本地和未接 Resend 的环境会被永久卡在待确认状态。
+  if (mailConfigured()) {
+    const origin = new URL(req.url).origin;
+    const link = accountConfirmUrl(origin, email);
+    const sent = await sendMail({
+      to: email,
+      subject: 'Confirm your MooseTools account',
+      replyTo: 'support@moosetools.app',
+      text: [
+        'Confirm your email to finish creating your MooseTools account.',
+        '',
+        link,
+        '',
+        'If you did not sign up, you can ignore this message.',
+        '',
+        '— MooseTools',
+      ].join('\n'),
+    });
+    if (!sent.ok) {
+      // 信发不出去不能让用户白注册：直接在库内标记已确认，登录链路照常走。
+      await confirmEmail(email);
+      const res = NextResponse.json({ ok: true, email: result.user.email, needsConfirmation: false });
+      res.cookies.set(SESSION_COOKIE, sessionToken(email), sessionCookieOptions());
+      return res;
+    }
+    return NextResponse.json({ ok: true, email: result.user.email, needsConfirmation: true });
+  }
+
+  await confirmEmail(email);
+  const res = NextResponse.json({ ok: true, email: result.user.email, needsConfirmation: false });
   res.cookies.set(SESSION_COOKIE, sessionToken(email), sessionCookieOptions());
   return res;
 }

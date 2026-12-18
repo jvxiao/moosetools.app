@@ -55,6 +55,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, code: 'upstream' }, { status: 502 });
   }
 
+  if (!result.user.emailConfirmedAt) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'email-not-confirmed',
+        error: 'Check your inbox and confirm your email before signing in.',
+      },
+      { status: 403 }
+    );
+  }
+
   const res = NextResponse.json({ ok: true, email: result.user.email });
   res.cookies.set(SESSION_COOKIE, sessionToken(email), sessionCookieOptions());
   return res;

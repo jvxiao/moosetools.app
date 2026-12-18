@@ -3359,6 +3359,27 @@ a.card:hover {
   color: var(--danger);
 }
 
+.login__notice {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(138, 165, 126, 0.35);
+  border-radius: var(--radius-sm);
+  background: rgba(138, 165, 126, 0.08);
+  font-size: 0.8125rem;
+  color: var(--moss);
+}
+
+.login__resend {
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 .account__title {
   font-size: 2rem;
   letter-spacing: -0.02em;

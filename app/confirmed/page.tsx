@@ -20,6 +20,12 @@ const STATES = {
     body: 'One message when scheduled crawls open, and nothing else. If it never arrives, check the spam folder once — Resend sends from a real domain, but new senders get filtered.',
     action: { href: '/site-audit/', label: 'Run a free check while you wait' },
   },
+  account: {
+    eyebrow: 'Confirmed',
+    title: 'Your account is ready',
+    body: 'Email confirmed. You can sign in to the dashboard now.',
+    action: { href: '/login/', label: 'Sign in' },
+  },
   invalid: {
     eyebrow: 'Link not recognised',
     title: 'That confirmation link is not valid',
@@ -50,7 +56,6 @@ export default async function ConfirmedPage({
   const { state } = await searchParams;
   const key: State = state && state in STATES ? (state as State) : 'invalid';
   const copy = STATES[key];
-
   return (
     <section className="section">
       <div className="container">

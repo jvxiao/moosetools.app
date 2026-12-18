@@ -36,3 +36,9 @@ export function confirmUrl(origin: string, email: string): string {
   const params = new URLSearchParams({ e: email, t: confirmToken(email) });
   return `${origin}/subscribe/confirm/?${params.toString()}`;
 }
+
+/** 账户邮箱确认链接，落点 /confirm-account/。 */
+export function accountConfirmUrl(origin: string, email: string): string {
+  const params = new URLSearchParams({ e: email, t: confirmToken(email) });
+  return `${origin}/confirm-account/?${params.toString()}`;
+}

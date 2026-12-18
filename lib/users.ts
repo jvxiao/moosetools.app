@@ -81,17 +81,18 @@ export type CreateResult =
   | { ok: true; user: UserRow }
   | { ok: false; code: 'not-configured' | 'duplicate' | 'upstream' | 'timeout' };
 
-/** 注册：插入一行，密码以 scrypt 哈希传入。重复邮箱返回 duplicate。 */
-export async function createAccount(email: string, passwordHash: string): Promise<CreateResult> {
+/** 注册：插入一行待确认账户，密码以 scrypt 哈希传入。重复邮箱返回 duplicate。 */
+export async function createPendingAccount(email: string, passwordHash: string): Promise<CreateResult> {
   if (!dbConfigured()) return { ok: false, code: 'not-configured' };
 
-  const now = new Date().toISOString();
   try {
     const res = await fetch(`${restBase()}/rest/v1/${USERS_TABLE}`, {
       method: 'POST',
       headers: { ...headers(), prefer: 'return=representation' },
       body: JSON.stringify([
-        { email, password_hash: passwordHash, email_confirmed_at: now, last_login_at: now },
+        // email_confirmed_at 留空：确认链接点过之后才写时间戳。
+        // last_login_at 也留空，首次登录时由 authenticate 刷新。
+        { email, password_hash: passwordHash, email_confirmed_at: null, last_login_at: null },
       ]),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
@@ -110,6 +111,34 @@ export async function createAccount(email: string, passwordHash: string): Promis
     const err = error as Error;
     console.error('[users] create failed', err.name, err.message);
     return { ok: false, code: 'upstream' };
+  }
+}
+
+/** 点确认链接后回写 email_confirmed_at；已经确认过的行不重复刷时间戳。 */
+export async function confirmEmail(
+  email: string
+): Promise<{ ok: true } | { ok: false; code: 'not-configured' | 'upstream' | 'timeout' }> {
+  if (!dbConfigured()) return { ok: false, code: 'not-configured' };
+  const clean = email.trim().toLowerCase();
+  try {
+    const res = await fetch(
+      `${restBase()}/rest/v1/${USERS_TABLE}?email=eq.${encodeURIComponent(clean)}&email_confirmed_at=is.null`,
+      {
+        method: 'PATCH',
+        headers: { ...headers(), prefer: 'return=representation' },
+        body: JSON.stringify({ email_confirmed_at: new Date().toISOString() }),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      }
+    );
+    if (!res.ok) {
+      console.error('[users] confirm rejected', res.status);
+      return { ok: false, code: 'upstream' };
+    }
+    return { ok: true };
+  } catch (error) {
+    const err = error as Error;
+    console.error('[users] confirm failed', err.name, err.message);
+    return { ok: false, code: err.name === 'TimeoutError' ? 'timeout' : 'upstream' };
   }
 }
 
@@ -153,6 +182,48 @@ export async function authenticate(email: string, password: string): Promise<Aut
   } catch (error) {
     const err = error as Error;
     console.error('[users] login failed', err.name, err.message);
+    return { ok: false, code: 'upstream' };
+  }
+}
+
+export type SpendResult =
+  | { ok: true; credits: number }
+  | { ok: false; code: 'not-configured' | 'insufficient' | 'upstream' | 'timeout' };
+
+/**
+ * 扣减积分。读一次余额、判够不够、再写回差值；单账户串行使用，
+ * 竞态窗口在这里不放大（站点爬取是手动一次 + cron 每日一次）。
+ * 余额不足不扣费；扣费后本次爬取即使失败也不退款——成本口径写在定价页。
+ */
+export async function spendCredits(email: string, amount: number): Promise<SpendResult> {
+  if (!dbConfigured()) return { ok: false, code: 'not-configured' };
+  if (amount <= 0) return { ok: true, credits: 0 };
+
+  const clean = email.trim().toLowerCase();
+  const existing = await findUserByEmail(clean);
+  if (!existing) return { ok: false, code: 'upstream' };
+  if (existing.credits < amount) return { ok: false, code: 'insufficient' };
+
+  const next = existing.credits - amount;
+  try {
+    const res = await fetch(
+      `${restBase()}/rest/v1/${USERS_TABLE}?email=eq.${encodeURIComponent(clean)}`,
+      {
+        method: 'PATCH',
+        headers: { ...headers(), prefer: 'return=representation' },
+        body: JSON.stringify({ credits: next }),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      }
+    );
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '');
+      console.error('[users] spend rejected', res.status, detail.slice(0, 200));
+      return { ok: false, code: 'upstream' };
+    }
+    return { ok: true, credits: next };
+  } catch (error) {
+    const err = error as Error;
+    console.error('[users] spend failed', err.name, err.message);
     return { ok: false, code: 'upstream' };
   }
 }

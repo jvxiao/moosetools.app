@@ -6,7 +6,7 @@ import { LogoutButton } from './LogoutButton';
 import { SitesPanel } from './SitesPanel';
 import type { CheckRow } from '@/lib/history';
 import type { CrawlRow, SiteRow } from '@/lib/sites';
-import { isPro, limitsFor, normalizePlan } from '@/lib/limits';
+import { isPro, limitsFor, normalizePlan, CREDITS_PER_CRAWL } from '@/lib/limits';
 
 type SectionId = 'overview' | 'sites' | 'reports' | 'checks' | 'account';
 
@@ -161,7 +161,7 @@ export function DashboardShell({ user, checks, sites, crawls }: DashboardShellPr
               <div className="account__card">
                 <span className="account__label">Credits</span>
                 <span className="account__value">{user.credits}</span>
-                <span className="account__hint">Reserved for scheduled crawls. Single-page checks stay free.</span>
+                <span className="account__hint">{CREDITS_PER_CRAWL} credits per crawl. Single-page checks stay free.</span>
               </div>
               <div className="account__card">
                 <span className="account__label">Watched sites</span>

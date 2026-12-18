@@ -9,8 +9,9 @@
  */
 import { NextResponse } from 'next/server';
 import { listAllSites, type SiteRow } from '@/lib/sites';
-import { limitsFor } from '@/lib/limits';
+import { limitsFor, CREDITS_PER_CRAWL } from '@/lib/limits';
 import { runCrawl } from '@/lib/crawl';
+import { spendCredits } from '@/lib/users';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -55,6 +56,21 @@ export async function GET(req: Request) {
     }
 
     const limits = limitsFor(site.plan);
+
+    const spend = await spendCredits(site.email, CREDITS_PER_CRAWL);
+    if (!spend.ok) {
+      results.push({
+        host: site.host,
+        ok: false,
+        skipped: spend.code === 'insufficient',
+        error:
+          spend.code === 'insufficient'
+            ? `insufficient credits (need ${CREDITS_PER_CRAWL})`
+            : `credits charge failed: ${spend.code}`,
+      });
+      continue;
+    }
+
     const outcome = await runCrawl({
       email: site.email,
       siteId: site.id,
