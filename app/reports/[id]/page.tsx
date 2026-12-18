@@ -22,7 +22,7 @@ export default async function ReportPage({ params }: Params) {
 
   return (
     <section className="section">
-      <div className="container container--narrow">
+      <div className="container">
         <ReportView crawlId={id} />
       </div>
     </section>
