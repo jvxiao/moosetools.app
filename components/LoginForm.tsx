@@ -36,7 +36,7 @@ export function LoginForm({ error }: { error?: string }) {
 
       if (res.ok && payload?.ok) {
         track('auth_login');
-        window.location.href = '/account/';
+        window.location.href = '/dashboard/';
         return;
       }
 

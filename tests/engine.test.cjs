@@ -986,6 +986,86 @@ const sampleResult = {
     } finally { restore(); clearDbEnv(); delete process.env.SUPABASE_SERVICE_KEY; }
   });
 
+  const history = require('../.tmp-audit/history.js');
+
+  await checkAsync('history: unconfigured returns not-configured', async () => {
+    clearDbEnv();
+    delete process.env.SUPABASE_SERVICE_KEY;
+    const rec = await history.recordCheck({
+      email: 'x@y.com',
+      url: 'https://x.com/',
+      host: 'x.com',
+      score: 80,
+      grade: 'Good',
+      issuesCount: 2,
+      status: 200,
+    });
+    eq(rec.ok, false, 'record not ok');
+    eq(rec.code, 'not-configured', 'code');
+    const list = await history.listChecks('x@y.com');
+    eq(list.ok, false, 'list not ok');
+    eq(list.code, 'not-configured', 'code');
+  });
+
+  await checkAsync('history: record stores lowercased email and metadata', async () => {
+    process.env.SUPABASE_URL = 'https://demo.supabase.co/';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    let seen = null;
+    const restore = stubFetch(async (url, init) => {
+      seen = { url, init };
+      return { ok: true, status: 201, json: async () => [{ id: 'c1' }] };
+    });
+    try {
+      const r = await history.recordCheck({
+        email: 'X@Y.com',
+        url: 'https://x.com/a',
+        host: 'x.com',
+        score: 72,
+        grade: 'Needs work',
+        issuesCount: 5,
+        status: 200,
+      });
+      eq(r.ok, true, 'ok');
+      const sent = JSON.parse(seen.init.body)[0];
+      eq(sent.user_email, 'x@y.com', 'email lowercased');
+      eq(sent.score, 72, 'score');
+      eq(sent.issues_count, 5, 'issues count');
+      eq(sent.share_id, null, 'share id null');
+    } finally {
+      restore();
+      clearDbEnv();
+      delete process.env.SUPABASE_SERVICE_KEY;
+    }
+  });
+
+  await checkAsync('history: list maps rows newest-first', async () => {
+    process.env.SUPABASE_URL = 'https://demo.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    const restore = stubFetch(async (url) => {
+      ok(url.includes('moose_checks'), 'table');
+      return {
+        ok: true,
+        status: 200,
+        json: async () => [
+          { id: 'c2', user_email: 'x@y.com', url: 'https://x.com/b', host: 'x.com', score: 60, grade: 'Risky', issues_count: 3, status: 200, share_id: null, created_at: '2026-12-18T02:00:00Z' },
+          { id: 'c1', user_email: 'x@y.com', url: 'https://x.com/a', host: 'x.com', score: 80, grade: 'Good', issues_count: 1, status: 200, share_id: 'ab12', created_at: '2026-12-18T01:00:00Z' },
+        ],
+      };
+    });
+    try {
+      const r = await history.listChecks('X@Y.com', 20);
+      eq(r.ok, true, 'ok');
+      eq(r.rows.length, 2, 'rows');
+      eq(r.rows[0].id, 'c2', 'newest first');
+      eq(r.rows[0].issuesCount, 3, 'issues mapped');
+      eq(r.rows[1].shareId, 'ab12', 'share id mapped');
+    } finally {
+      restore();
+      clearDbEnv();
+      delete process.env.SUPABASE_SERVICE_KEY;
+    }
+  });
+
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail === 0 ? 0 : 1);
 })();

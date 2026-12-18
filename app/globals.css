@@ -3383,6 +3383,141 @@ a.card:hover {
   margin-top: 28px;
 }
 
+/* ------------------------------------------------------------- Dashboard */
+
+.dashboard__history {
+  margin-top: 36px;
+}
+
+.dashboard__history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.dashboard__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--dim);
+}
+
+.dashboard__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dashboard__row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.dashboard__row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.dashboard__row-host {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard__row-url {
+  font-size: 0.8125rem;
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard__row-date {
+  font-size: 0.75rem;
+  color: var(--dim);
+}
+
+.dashboard__row-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.dashboard__score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.dashboard__score-grade {
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.dashboard__score--good {
+  color: var(--moss);
+}
+
+.dashboard__score--needs-work {
+  color: var(--accent);
+}
+
+.dashboard__score--risky,
+.dashboard__score--broken {
+  color: var(--danger);
+}
+
+.dashboard__row-issues {
+  font-size: 0.8125rem;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.dashboard__row-actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .dashboard__row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .dashboard__row-main {
+    flex-basis: 100%;
+  }
+
+  .dashboard__row-meta {
+    flex: 1;
+    justify-content: flex-start;
+  }
+}
+
 @media (min-width: 760px) {
   .login__form {
     flex-direction: row;

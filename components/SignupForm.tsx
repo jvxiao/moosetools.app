@@ -45,7 +45,7 @@ export function SignupForm() {
 
       if (res.ok && payload?.ok) {
         track('auth_signup');
-        window.location.href = '/account/';
+        window.location.href = '/dashboard/';
         return;
       }
 

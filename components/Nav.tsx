@@ -51,7 +51,7 @@ export async function Nav() {
 
         <div className="nav__actions">
           {email ? (
-            <Link href="/account/" className="btn btn--ghost btn--sm">
+            <Link href="/dashboard/" className="btn btn--ghost btn--sm">
               Account
             </Link>
           ) : (
