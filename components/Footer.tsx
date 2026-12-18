@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { footerLinks, site } from '@/lib/site';
-import { AntlerMark } from './Nav';
+import { AntlerMark } from './AntlerMark';
 
 export function Footer() {
   return (

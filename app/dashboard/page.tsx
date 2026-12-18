@@ -33,11 +33,5 @@ export default async function DashboardPage() {
   const sites = sitesResult.ok ? sitesResult.data : [];
   const crawls = crawlsResult.ok ? crawlsResult.data : [];
 
-  return (
-    <section className="section">
-      <div className="container">
-        <DashboardShell user={user} checks={checks} sites={sites} crawls={crawls} />
-      </div>
-    </section>
-  );
+  return <DashboardShell user={user} checks={checks} sites={sites} crawls={crawls} />;
 }

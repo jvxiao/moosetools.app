@@ -3612,6 +3612,9 @@ a.card:hover {
   top: calc(var(--nav-h) + 24px);
   display: flex;
   flex-direction: column;
+  gap: 4px;
+  padding-right: 24px;
+  border-right: 1px solid var(--line-strong);
 }
 
 .dash__nav-group {
@@ -3631,6 +3634,12 @@ a.card:hover {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.dash__nav--account {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 
 .dash__nav-item {
@@ -3662,6 +3671,39 @@ a.card:hover {
   display: flex;
   flex-direction: column;
   gap: 28px;
+}
+
+/* dashboard 内隐藏全站营销导航，换成精简站内栏 */
+body.dashboard-mode > .nav {
+  display: none;
+}
+
+.dash-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  background: rgba(8, 9, 11, 0.72);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--line);
+}
+
+.dash-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+.container.dash {
+  margin-top: 24px;
 }
 
 .dash__topbar {

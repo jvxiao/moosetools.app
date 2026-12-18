@@ -1,9 +1,10 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { LogoutButton } from './LogoutButton';
 import { SitesPanel } from './SitesPanel';
+import { DashHeader } from './DashHeader';
 import type { CheckRow } from '@/lib/history';
 import type { CrawlRow, SiteRow } from '@/lib/sites';
 import { isPro, limitsFor, normalizePlan, CREDITS_PER_CRAWL } from '@/lib/limits';
@@ -80,6 +81,12 @@ export function DashboardShell({ user, checks, sites, crawls }: DashboardShellPr
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [siteFilter, setSiteFilter] = useState('');
 
+  // dashboard 内隐藏全站营销导航，换成精简站内栏；离开页面时还原。
+  useEffect(() => {
+    document.body.classList.add('dashboard-mode');
+    return () => document.body.classList.remove('dashboard-mode');
+  }, []);
+
   const pro = isPro(user.plan);
   const limits = limitsFor(user.plan);
 
@@ -104,7 +111,9 @@ export function DashboardShell({ user, checks, sites, crawls }: DashboardShellPr
   }
 
   return (
-    <div className="dash">
+    <>
+      <DashHeader />
+      <div className="container dash">
       <button
         type="button"
         className="dash__topbar"
@@ -135,8 +144,7 @@ export function DashboardShell({ user, checks, sites, crawls }: DashboardShellPr
             </button>
           ))}
         </nav>
-        <span className="dash__nav-group">Account</span>
-        <nav className="dash__nav" aria-label="Account section">
+        <nav className="dash__nav dash__nav--account" aria-label="Account section">
           {NAV.filter((item) => item.group === 'Account').map((item) => (
             <button
               key={item.id}
@@ -402,6 +410,7 @@ export function DashboardShell({ user, checks, sites, crawls }: DashboardShellPr
         )}
       </div>
     </div>
+    </>
   );
 }
 
