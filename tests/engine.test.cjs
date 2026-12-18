@@ -866,6 +866,110 @@ const sampleResult = {
     } finally { restore(); clearDbEnv(); }
   });
 
+  const auth = require('../.tmp-audit/auth.js');
+
+  check('auth: magic and session tokens round-trip the email', () => {
+    const magic = auth.magicToken('Demo@Studio.com');
+    eq(auth.verifyMagicToken(magic), 'demo@studio.com', 'magic lowercases and verifies');
+    const session = auth.sessionToken('demo@studio.com');
+    eq(auth.verifySessionToken(session), 'demo@studio.com', 'session verifies');
+    eq(auth.verifyMagicToken(session), null, 'session token is not accepted as magic');
+  });
+
+  check('auth: tampered tokens are rejected', () => {
+    const token = auth.sessionToken('a@b.com');
+    const [body, sig] = token.split('.');
+    eq(auth.verifySessionToken(`${body}.${sig.slice(0, -1)}x`), null, 'bad signature rejected');
+    eq(auth.verifySessionToken(`${body}.wrong`), null, 'wrong signature rejected');
+    eq(auth.verifySessionToken('garbage'), null, 'garbage rejected');
+  });
+
+  check('auth: an expired token does not verify', () => {
+    delete process.env.AUTH_SECRET;
+    delete process.env.SUBSCRIBE_TOKEN_SECRET;
+    delete process.env.SUBSCRIBE_IP_SALT;
+    const crypto = require('node:crypto');
+    const payload = Buffer.from(
+      JSON.stringify({ e: 'a@b.com', i: Date.now() - 40 * 864e5, exp: Date.now() - 1e5 })
+    ).toString('base64url');
+    const sig = crypto
+      .createHmac('sha256', 'moosetools-dev-auth')
+      .update(payload)
+      .digest('base64url');
+    eq(auth.verifySessionToken(`${payload}.${sig}`), null, 'expired rejected');
+  });
+
+  const users = require('../.tmp-audit/users.js');
+
+  await checkAsync('users: unconfigured returns not-configured', async () => {
+    clearDbEnv();
+    delete process.env.SUPABASE_SERVICE_KEY;
+    const r = await users.recordLogin('x@y.com');
+    eq(r.ok, false, 'ok');
+    eq(r.code, 'not-configured', 'code');
+    eq(await users.findUserByEmail('x@y.com'), null, 'find returns null');
+  });
+
+  await checkAsync('users: new login inserts and keeps the 25-credit default', async () => {
+    process.env.SUPABASE_URL = 'https://demo.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    let seen = null;
+    const restore = stubFetch(async (url, init) => {
+      seen = { url, init };
+      if ((init?.method ?? 'GET') === 'GET') return { ok: true, status: 200, json: async () => [] };
+      return {
+        ok: true,
+        status: 201,
+        json: async () => [
+          {
+            id: 'u1',
+            email: 'x@y.com',
+            credits: 25,
+            plan: 'free',
+            created_at: '2026-12-18T00:00:00Z',
+            last_login_at: '2026-12-18T00:00:00Z',
+            email_confirmed_at: '2026-12-18T00:00:00Z',
+          },
+        ],
+      };
+    });
+    try {
+      const r = await users.recordLogin('x@y.com');
+      eq(r.ok, true, 'ok');
+      eq(r.isNew, true, 'isNew');
+      eq(r.user.credits, 25, 'credits');
+      ok(seen.url.includes('/rest/v1/moose_users'), 'hits the users table');
+    } finally { restore(); clearDbEnv(); delete process.env.SUPABASE_SERVICE_KEY; }
+  });
+
+  await checkAsync('users: returning login patches last_login_at', async () => {
+    process.env.SUPABASE_URL = 'https://demo.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    const existing = {
+      id: 'u1',
+      email: 'x@y.com',
+      credits: 25,
+      plan: 'free',
+      created_at: '2026-12-18T00:00:00Z',
+      last_login_at: null,
+      email_confirmed_at: null,
+    };
+    let patched = '';
+    const restore = stubFetch(async (url, init) => {
+      if ((init?.method ?? 'GET') === 'GET') {
+        return { ok: true, status: 200, json: async () => [existing] };
+      }
+      patched = url;
+      return { ok: true, status: 200, json: async () => [{ ...existing, last_login_at: new Date().toISOString() }] };
+    });
+    try {
+      const r = await users.recordLogin('x@y.com');
+      eq(r.ok, true, 'ok');
+      eq(r.isNew, false, 'returning user');
+      ok(patched.includes('moose_users'), 'last_login patched');
+    } finally { restore(); clearDbEnv(); delete process.env.SUPABASE_SERVICE_KEY; }
+  });
+
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail === 0 ? 0 : 1);
 })();

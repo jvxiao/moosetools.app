@@ -61,6 +61,12 @@ export default function PrivacyPage() {
               rather than duplicated, so the list cannot show how often you came back.
             </li>
             <li>
+              <strong>Your account, if you sign in.</strong> Sign-in is by email link, with no
+              password. We store the address, the time you last signed in, your plan and your
+              credit balance. Nothing about the pages you check is attached to the account unless you
+              save a report to it in a later release.
+            </li>
+            <li>
               <strong>A salted hash of your IP, for the email form only.</strong> Used to tell a
               person from a script. It is a SHA-256 of the address with a secret salt, truncated —
               the address itself is never written down, and without the salt the hash is not
@@ -90,14 +96,16 @@ export default function PrivacyPage() {
             it.
           </p>
           <p>
-            No accounts, no passwords, no payment details, no advertising pixels, no cross-site
-            tracking, no fingerprinting, no data sold or rented to anyone.
+            No passwords, no payment details, no advertising pixels, no cross-site tracking, no
+            fingerprinting, no data sold or rented to anyone.
           </p>
 
           <h2>4. Cookies and analytics</h2>
           <p>
-            This site sets no cookies, and there is no consent banner because there is nothing to
-            consent to.
+            The only first-party cookie is a signed session cookie set when you sign in. It holds a
+            signed token that identifies your address; it is HttpOnly, not readable by scripts,
+            lasts 30 days, and is cleared when you sign out. It is not used for advertising or
+            cross-site tracking. Every other page sets no cookies, so there is no consent banner.
           </p>
           <p>
             Traffic is measured with Umami, a cookieless analytics service. It records the page URL,
@@ -118,7 +126,8 @@ export default function PrivacyPage() {
           <h2>5. Who processes it</h2>
           <p>
             Processors only, and only what is necessary: our hosting provider serves the site and
-            runs the checker, our database provider stores the email list, and Umami Cloud stores
+            runs the checker, our database provider stores the email list and account records, and
+            Umami Cloud stores
             the page-view counts described above. The database instance is shared with a separate
             product we operate; the tables are separate, access is server-side only, and no records
             are joined across the two.

@@ -49,6 +49,12 @@ export const POLICIES = {
     globalPerHour: 300,
     message: 'That is a lot of shared reports in one hour. Try again later.',
   },
+  // 魔法链接：发信接口，防止被拿来给任意邮箱灌信
+  auth: {
+    perHour: 5,
+    globalPerHour: 60,
+    message: 'That is a lot of sign-in emails from one place. Try again later.',
+  },
 } satisfies Record<string, Policy>;
 
 export type Scope = keyof typeof POLICIES;

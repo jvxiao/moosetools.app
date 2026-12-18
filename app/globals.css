@@ -3275,3 +3275,123 @@ a.card:hover {
   line-height: 1.7;
   color: var(--muted);
 }
+
+/* ==========================================================================
+   Account · sign in & account page
+   ========================================================================== */
+
+.login {
+  max-width: 420px;
+  margin-top: 28px;
+}
+
+.login__title {
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.login__lead {
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
+.login__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.login__input {
+  width: 100%;
+  height: 52px;
+  padding-inline: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.login__input::placeholder {
+  color: var(--dim);
+}
+
+.login__input:focus-visible {
+  outline: none;
+  border-color: var(--line-strong);
+}
+
+.login__done {
+  margin-top: 28px;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--moss);
+}
+
+.login__error {
+  margin-top: 14px;
+  font-size: 0.8125rem;
+  color: var(--danger);
+}
+
+.account__title {
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.account__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.account__card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.account__label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.account__value {
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.account__hint {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+.account__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+@media (min-width: 760px) {
+  .login__form {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .login__input {
+    flex: 1;
+    height: 48px;
+    font-size: 0.9375rem;
+  }
+}

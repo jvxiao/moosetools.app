@@ -1,5 +1,7 @@
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import { navLinks, site } from '@/lib/site';
+import { SESSION_COOKIE, verifySessionToken } from '@/lib/auth';
 
 export function AntlerMark({ className = 'brand__mark' }: { className?: string }) {
   return (
@@ -24,7 +26,10 @@ export function AntlerMark({ className = 'brand__mark' }: { className?: string }
   );
 }
 
-export function Nav() {
+export async function Nav() {
+  const cookieStore = await cookies();
+  const email = verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value ?? '');
+
   return (
     <header className="nav">
       <div className="nav__inner">
@@ -45,6 +50,15 @@ export function Nav() {
         </nav>
 
         <div className="nav__actions">
+          {email ? (
+            <Link href="/account/" className="btn btn--ghost btn--sm">
+              Account
+            </Link>
+          ) : (
+            <Link href="/login/" className="btn btn--ghost btn--sm">
+              Sign in
+            </Link>
+          )}
           <Link href="/site-audit/" className="btn btn--ghost btn--sm">
             Check a page
           </Link>

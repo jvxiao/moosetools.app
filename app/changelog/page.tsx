@@ -9,6 +9,11 @@ export const metadata: Metadata = pageMeta({
 
 const entries = [
   {
+    date: '2026-12-18',
+    title: 'Accounts: email-link sign-in, and 25 credits on signup',
+    body: 'The site now has a minimal account: enter an address, get a 15-minute sign-in link, and opening it signs you in or creates the account. There is no password and no account dashboard to learn — the account page shows the address, plan, credit balance and when you joined. A signed HttpOnly cookie keeps the session for 30 days; it is not readable by scripts and is cleared on sign-out. Every new account starts with 25 credits, reserved for scheduled crawls. Single-page checks stay free and do not spend credits; the credit-spend hook is in place for the paid crawl later. The old email list stays separate for now.',
+  },
+  {
     date: '2026-12-17',
     title: 'Shared links are short again',
     body: 'A report with several findings produced a link long enough to be cut off by chat apps and email clients. Sharing now stores the snapshot and returns a /r/xxxxxxxx short link; the long URL still works as a fallback when the database is unavailable, and every old link keeps opening. The stored snapshot contains only the page URL, score and findings — no email or IP is attached, and the privacy page says so. The share endpoint is rate-limited like the other write endpoints.',
