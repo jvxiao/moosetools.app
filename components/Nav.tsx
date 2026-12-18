@@ -55,9 +55,14 @@ export async function Nav() {
               Account
             </Link>
           ) : (
-            <Link href="/login/" className="btn btn--ghost btn--sm">
-              Sign in
-            </Link>
+            <>
+              <Link href="/login/" className="btn btn--ghost btn--sm">
+                Sign in
+              </Link>
+              <Link href="/signup/" className="btn btn--primary btn--sm">
+                Sign up
+              </Link>
+            </>
           )}
           <Link href="/site-audit/" className="btn btn--ghost btn--sm">
             Check a page
