@@ -10,8 +10,8 @@ export const metadata: Metadata = pageMeta({
 const entries = [
   {
     date: '2026-12-18',
-    title: 'Accounts: email-link sign-in, and 25 credits on signup',
-    body: 'The site now has a minimal account: enter an address, get a 15-minute sign-in link, and opening it signs you in or creates the account. There is no password and no account dashboard to learn — the account page shows the address, plan, credit balance and when you joined. A signed HttpOnly cookie keeps the session for 30 days; it is not readable by scripts and is cleared on sign-out. Every new account starts with 25 credits, reserved for scheduled crawls. Single-page checks stay free and do not spend credits; the credit-spend hook is in place for the paid crawl later. The old email list stays separate for now.',
+    title: 'Accounts: email + password sign-in, 25 credits on signup',
+    body: 'The site now has a minimal account: register with an email and a password, and the account page shows the address, plan, credit balance and when you joined. Passwords are stored only as a scrypt hash, never in plaintext; a signed HttpOnly cookie keeps the 30-day session, is not readable by scripts, and is cleared on sign-out. Every new account starts with 25 credits, reserved for scheduled crawls. Single-page checks stay free and do not spend credits; the credit-spend hook is in place for the paid crawl later. The old email list stays separate for now.',
   },
   {
     date: '2026-12-17',

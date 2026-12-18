@@ -3395,3 +3395,13 @@ a.card:hover {
     font-size: 0.9375rem;
   }
 }
+
+.login__alt {
+  margin-top: 16px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.login__alt a {
+  color: var(--accent);
+}

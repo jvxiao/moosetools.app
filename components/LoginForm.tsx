@@ -1,18 +1,20 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { track } from '@/lib/analytics';
 
-type Phase = 'idle' | 'sending' | 'sent' | 'error';
+type Phase = 'idle' | 'sending' | 'error';
 
 const ERROR_COPY: Record<string, string> = {
-  invalid: 'That sign-in link is not valid. Request a fresh one below.',
+  invalid: 'Email or password is incorrect.',
   disabled: 'Sign-in is not switched on in this environment yet.',
-  error: 'We could not complete the sign-in. Try again, or write to support@moosetools.app.',
+  error: 'We could not sign you in. Try again, or write to support@moosetools.app.',
 };
 
 export function LoginForm({ error }: { error?: string }) {
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [phase, setPhase] = useState<Phase>('idle');
   const [message, setMessage] = useState(error && ERROR_COPY[error] ? ERROR_COPY[error] : '');
 
@@ -23,18 +25,18 @@ export function LoginForm({ error }: { error?: string }) {
     setMessage('');
 
     try {
-      const res = await fetch('/api/auth/magic', {
+      const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, password }),
       });
       const payload = (await res.json().catch(() => null)) as
         | { ok?: boolean; error?: string }
         | null;
 
       if (res.ok && payload?.ok) {
-        setPhase('sent');
-        track('auth_magic_sent');
+        track('auth_login');
+        window.location.href = '/account/';
         return;
       }
 
@@ -48,32 +50,43 @@ export function LoginForm({ error }: { error?: string }) {
 
   return (
     <div className="login">
-      {phase === 'sent' ? (
-        <p className="login__done" role="status">
-          Check your inbox. We emailed you a sign-in link — it expires in 15 minutes. Opening it
-          signs you in, and creates your account if this is your first time.
-        </p>
-      ) : (
-        <form className="login__form" onSubmit={submit} noValidate>
-          <label className="sr-only" htmlFor="login-email">
-            Email address
-          </label>
-          <input
-            id="login-email"
-            className="login__input"
-            type="email"
-            name="email"
-            autoComplete="email"
-            placeholder="you@studio.com"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
-          <button className="btn btn--primary" type="submit" disabled={phase === 'sending'}>
-            {phase === 'sending' ? 'Sending…' : 'Email me a sign-in link'}
-          </button>
-        </form>
-      )}
+      <form className="login__form" onSubmit={submit} noValidate>
+        <label className="sr-only" htmlFor="login-email">
+          Email address
+        </label>
+        <input
+          id="login-email"
+          className="login__input"
+          type="email"
+          name="email"
+          autoComplete="email"
+          placeholder="you@studio.com"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
+        <label className="sr-only" htmlFor="login-password">
+          Password
+        </label>
+        <input
+          id="login-password"
+          className="login__input"
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          placeholder="Password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
+        />
+        <button className="btn btn--primary" type="submit" disabled={phase === 'sending'}>
+          {phase === 'sending' ? 'Signing in…' : 'Sign in'}
+        </button>
+      </form>
+
+      <p className="login__alt">
+        New here? <Link href="/signup/">Create an account</Link>
+      </p>
 
       {phase === 'error' && message && (
         <p className="login__error" role="alert">

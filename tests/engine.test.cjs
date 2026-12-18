@@ -868,12 +868,9 @@ const sampleResult = {
 
   const auth = require('../.tmp-audit/auth.js');
 
-  check('auth: magic and session tokens round-trip the email', () => {
-    const magic = auth.magicToken('Demo@Studio.com');
-    eq(auth.verifyMagicToken(magic), 'demo@studio.com', 'magic lowercases and verifies');
-    const session = auth.sessionToken('demo@studio.com');
-    eq(auth.verifySessionToken(session), 'demo@studio.com', 'session verifies');
-    eq(auth.verifyMagicToken(session), null, 'session token is not accepted as magic');
+  check('auth: session token round-trips the email', () => {
+    const session = auth.sessionToken('Demo@Studio.com');
+    eq(auth.verifySessionToken(session), 'demo@studio.com', 'session lowercases and verifies');
   });
 
   check('auth: tampered tokens are rejected', () => {
@@ -899,24 +896,36 @@ const sampleResult = {
     eq(auth.verifySessionToken(`${payload}.${sig}`), null, 'expired rejected');
   });
 
+  const password = require('../.tmp-audit/password.js');
+
+  await checkAsync('password: hash verifies and wrong password is rejected', async () => {
+    const hash = await password.hashPassword('correct-horse-123');
+    ok(hash.startsWith('scrypt:'), 'hash is prefixed');
+    eq(await password.verifyPassword('correct-horse-123', hash), true, 'correct password passes');
+    eq(await password.verifyPassword('wrong-password', hash), false, 'wrong password rejected');
+    eq(await password.verifyPassword('correct-horse-123', 'scrypt:a:b'), false, 'malformed hash rejected');
+  });
+
   const users = require('../.tmp-audit/users.js');
 
   await checkAsync('users: unconfigured returns not-configured', async () => {
     clearDbEnv();
     delete process.env.SUPABASE_SERVICE_KEY;
-    const r = await users.recordLogin('x@y.com');
-    eq(r.ok, false, 'ok');
-    eq(r.code, 'not-configured', 'code');
+    const created = await users.createAccount('x@y.com', 'scrypt:a:b');
+    eq(created.ok, false, 'create not ok');
+    eq(created.code, 'not-configured', 'code');
+    const authed = await users.authenticate('x@y.com', 'whatever');
+    eq(authed.ok, false, 'login not ok');
+    eq(authed.code, 'not-configured', 'code');
     eq(await users.findUserByEmail('x@y.com'), null, 'find returns null');
   });
 
-  await checkAsync('users: new login inserts and keeps the 25-credit default', async () => {
+  await checkAsync('users: createAccount stores a hash, not the plaintext', async () => {
     process.env.SUPABASE_URL = 'https://demo.supabase.co';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
     let seen = null;
     const restore = stubFetch(async (url, init) => {
       seen = { url, init };
-      if ((init?.method ?? 'GET') === 'GET') return { ok: true, status: 200, json: async () => [] };
       return {
         ok: true,
         status: 201,
@@ -926,6 +935,7 @@ const sampleResult = {
             email: 'x@y.com',
             credits: 25,
             plan: 'free',
+            password_hash: 'scrypt:a:b',
             created_at: '2026-12-18T00:00:00Z',
             last_login_at: '2026-12-18T00:00:00Z',
             email_confirmed_at: '2026-12-18T00:00:00Z',
@@ -934,22 +944,25 @@ const sampleResult = {
       };
     });
     try {
-      const r = await users.recordLogin('x@y.com');
+      const r = await users.createAccount('x@y.com', 'scrypt:a:b');
       eq(r.ok, true, 'ok');
-      eq(r.isNew, true, 'isNew');
       eq(r.user.credits, 25, 'credits');
-      ok(seen.url.includes('/rest/v1/moose_users'), 'hits the users table');
+      const sent = JSON.parse(seen.init.body)[0];
+      eq(sent.password_hash, 'scrypt:a:b', 'hash stored');
+      ok(!JSON.stringify(sent).includes('correct-horse'), 'plaintext not sent');
     } finally { restore(); clearDbEnv(); delete process.env.SUPABASE_SERVICE_KEY; }
   });
 
-  await checkAsync('users: returning login patches last_login_at', async () => {
+  await checkAsync('users: authenticate accepts the right password and rejects the wrong one', async () => {
     process.env.SUPABASE_URL = 'https://demo.supabase.co';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
-    const existing = {
+    const hash = await password.hashPassword('correct-horse-123');
+    const row = {
       id: 'u1',
       email: 'x@y.com',
       credits: 25,
       plan: 'free',
+      password_hash: hash,
       created_at: '2026-12-18T00:00:00Z',
       last_login_at: null,
       email_confirmed_at: null,
@@ -957,16 +970,19 @@ const sampleResult = {
     let patched = '';
     const restore = stubFetch(async (url, init) => {
       if ((init?.method ?? 'GET') === 'GET') {
-        return { ok: true, status: 200, json: async () => [existing] };
+        return { ok: true, status: 200, json: async () => [row] };
       }
       patched = url;
-      return { ok: true, status: 200, json: async () => [{ ...existing, last_login_at: new Date().toISOString() }] };
+      return { ok: true, status: 200, json: async () => [{ ...row, last_login_at: new Date().toISOString() }] };
     });
     try {
-      const r = await users.recordLogin('x@y.com');
-      eq(r.ok, true, 'ok');
-      eq(r.isNew, false, 'returning user');
+      const good = await users.authenticate('x@y.com', 'correct-horse-123');
+      eq(good.ok, true, 'correct password signs in');
       ok(patched.includes('moose_users'), 'last_login patched');
+
+      const bad = await users.authenticate('x@y.com', 'nope-456');
+      eq(bad.ok, false, 'wrong password rejected');
+      eq(bad.code, 'invalid', 'invalid code');
     } finally { restore(); clearDbEnv(); delete process.env.SUPABASE_SERVICE_KEY; }
   });
 

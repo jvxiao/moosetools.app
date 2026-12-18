@@ -1,6 +1,6 @@
 -- moosetools · 用户账户
 --
--- 第一轮账户体系：邮箱魔法链接登录，无密码。点邮件里的链接即完成注册/登录，
+-- 账户体系：邮箱 + 密码登录，密码只存 scrypt 哈希（lib/password.ts）。
 -- 会话是签名 HttpOnly cookie（见 lib/auth.ts），这张表只存账户事实本身。
 --
 -- 约定：表名 moose_ 前缀；RLS 开着不给策略，只有 service role 读写。
@@ -20,10 +20,17 @@ create table if not exists public.moose_users (
 
   plan text not null default 'free',
 
+  -- scrypt 哈希（lib/password.ts），只存哈希不存明文；未设密码的老行此列为空。
+  password_hash text,
+
   email_confirmed_at timestamptz,
   last_login_at timestamptz,
   created_at timestamptz not null default now()
 );
+
+-- 已经在旧版表结构上建过库的环境，补列（可重复执行）。
+alter table public.moose_users
+  add column if not exists password_hash text;
 
 create index if not exists moose_users_created_at_idx
   on public.moose_users (created_at desc);
@@ -32,7 +39,7 @@ alter table public.moose_users enable row level security;
 revoke all on public.moose_users from anon, authenticated;
 
 comment on table public.moose_users is
-  'Accounts for moosetools.app. Magic-link login, no password. Read/written only through the service role key.';
+  'Accounts for moosetools.app. Email + password login; read/written only through the service role key.';
 
 -- 常用查询：
 --   新注册：select email, credits, created_at from moose_users order by created_at desc limit 20;

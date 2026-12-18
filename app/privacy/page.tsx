@@ -61,8 +61,8 @@ export default function PrivacyPage() {
               rather than duplicated, so the list cannot show how often you came back.
             </li>
             <li>
-              <strong>Your account, if you sign in.</strong> Sign-in is by email link, with no
-              password. We store the address, the time you last signed in, your plan and your
+              <strong>Your account, if you sign in.</strong> We store the address, a scrypt hash of
+              your password (never the plaintext), the time you last signed in, your plan and your
               credit balance. Nothing about the pages you check is attached to the account unless you
               save a report to it in a later release.
             </li>
@@ -96,8 +96,9 @@ export default function PrivacyPage() {
             it.
           </p>
           <p>
-            No passwords, no payment details, no advertising pixels, no cross-site tracking, no
-            fingerprinting, no data sold or rented to anyone.
+            We never store your password in plaintext — only a scrypt hash. No payment details, no
+            advertising pixels, no cross-site tracking, no fingerprinting, no data sold or rented
+            to anyone.
           </p>
 
           <h2>4. Cookies and analytics</h2>
