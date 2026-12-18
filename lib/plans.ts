@@ -41,8 +41,9 @@ export const plans: Plan[] = [
       'Full-site crawls, up to 500 pages',
       '10 sites, weekly re-runs',
       'Diff against the last crawl',
-      'PDF reports, your logo, no watermark',
+      'Printable reports, no watermark',
       '90-day history',
+      'PDF export and your logo: planned',
     ],
   },
   {
@@ -56,8 +57,8 @@ export const plans: Plan[] = [
     features: [
       'Everything in Solo',
       '50 sites, daily re-runs',
-      'White-label: your logo, colours, signature',
-      'Reports emailed straight to the client',
+      'White-label branding: planned',
+      'Reports emailed to the client: planned',
       'CSV export and 24-month history',
       'DPA available on request',
     ],

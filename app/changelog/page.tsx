@@ -10,6 +10,11 @@ export const metadata: Metadata = pageMeta({
 const entries = [
   {
     date: '2026-12-18',
+    title: 'Pro layer: watched sites, scheduled crawls, change diff',
+    body: 'Paid accounts can add sites to a watched list and run a full-site crawl (up to the plan\'s page budget), reading the sitemap and internal links the same way the free sample does. Re-runs follow the plan\'s weekly or daily schedule, and each report compares against the previous crawl: issues fixed, issues still open, issues new this round, plus page score moves. The report page shows the per-page findings, a printable view, and CSV export on the Agency plan. Access is gated by the account\'s plan field; there is no checkout yet. White-label branding and emailed client reports are still on the roadmap, not shipped.',
+  },
+  {
+    date: '2026-12-18',
     title: 'Dashboard: recent checks on your account',
     body: 'Signed-in visitors get a dashboard at /dashboard/: plan, credits, member date and last sign-in, plus a list of the page checks they ran, with score, grade, issue count and a re-check link. Checks are recorded only for accounts; anonymous page checks are still not stored as projects. The old /account/ link redirects to the dashboard.',
   },

@@ -7,6 +7,7 @@ import { SESSION_COOKIE, verifySessionToken } from '@/lib/auth';
 import { findUserByEmail } from '@/lib/users';
 import { listChecks } from '@/lib/history';
 import { LogoutButton } from '@/components/LogoutButton';
+import { SitesPanel } from '@/components/SitesPanel';
 
 export const metadata: Metadata = pageMeta({
   title: 'Dashboard',
@@ -131,6 +132,16 @@ export default async function DashboardPage() {
               ))}
             </ul>
           )}
+        </div>
+
+        <div className="dashboard__history">
+          <div className="dashboard__history-head">
+            <h2 className="h2">Monitored sites</h2>
+            <Link className="btn btn--ghost btn--sm" href="/pricing/">
+              Plans
+            </Link>
+          </div>
+          <SitesPanel />
         </div>
 
         <div className="account__actions">

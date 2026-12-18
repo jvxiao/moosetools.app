@@ -1066,6 +1066,179 @@ const sampleResult = {
     }
   });
 
+  // ---- 计划档位（lib/limits.ts）----
+  const limits = require('../.tmp-audit/limits.js');
+
+  check('limits: normalizePlan falls back to free for unknown plans', () => {
+    eq(limits.normalizePlan('agency'), 'agency', 'agency');
+    eq(limits.normalizePlan('solo'), 'solo', 'solo');
+    eq(limits.normalizePlan('nope'), 'free', 'unknown -> free');
+    eq(limits.normalizePlan(null), 'free', 'null -> free');
+  });
+
+  check('limits: pro gate and per-plan quotas', () => {
+    eq(limits.isPro('free'), false, 'free is not pro');
+    eq(limits.isPro('solo'), true, 'solo is pro');
+    eq(limits.isPro('agency'), true, 'agency is pro');
+    eq(limits.limitsFor('solo').maxSites, 10, 'solo sites');
+    eq(limits.limitsFor('solo').maxPages, 500, 'solo pages');
+    eq(limits.limitsFor('solo').schedule, 'weekly', 'solo weekly');
+    eq(limits.limitsFor('agency').maxSites, 50, 'agency sites');
+    eq(limits.limitsFor('agency').whiteLabel, true, 'agency white label');
+  });
+
+  check('limits: planAtLeast compares by rank', () => {
+    eq(limits.planAtLeast('agency', 'solo'), true, 'agency >= solo');
+    eq(limits.planAtLeast('solo', 'solo'), true, 'solo >= solo');
+    eq(limits.planAtLeast('free', 'solo'), false, 'free < solo');
+    eq(limits.planAtLeast('solo', 'agency'), false, 'solo < agency');
+  });
+
+  // ---- 爬取对比（lib/diff.ts）----
+  const { diffCrawls } = require('../.tmp-audit/diff.js');
+
+  const mkIssue = (id) => ({ id, label: id, severity: 'high', detail: 'detail' });
+  const mkPage = (url, score, issues) => ({
+    id: '',
+    crawlId: '',
+    url,
+    status: 200,
+    score,
+    grade: '',
+    issuesCount: issues.length,
+    high: 0,
+    medium: 0,
+    low: 0,
+    issues,
+    worst: [],
+    ms: 0,
+    error: null,
+  });
+
+  check('diff: classifies fixed / new / still issues and score moves', () => {
+    const previous = [
+      mkPage('https://x.com/a', 70, [mkIssue('title'), mkIssue('h1')]),
+      mkPage('https://x.com/c', 60, [mkIssue('alt')]),
+    ];
+    const current = [
+      mkPage('https://x.com/a', 82, [mkIssue('h1')]),
+      mkPage('https://x.com/b', 55, [mkIssue('img')]),
+    ];
+
+    const diff = diffCrawls({
+      previous,
+      current,
+      previousStartedAt: '2026-12-10T00:00:00Z',
+      currentStartedAt: '2026-12-17T00:00:00Z',
+      previousAverage: 65,
+      currentAverage: 69,
+    });
+
+    eq(diff.hasPrevious, true, 'has previous');
+    eq(diff.scoreDelta, 4, 'average score delta');
+    eq(diff.pagesImproved, 1, 'improved');
+    eq(diff.pagesRegressed, 0, 'regressed');
+    eq(diff.pagesAdded, 1, 'added');
+    eq(diff.pagesRemoved, 1, 'removed');
+    eq(diff.fixedIssues, 2, 'fixed: title + alt');
+    eq(diff.newIssues, 1, 'new: img');
+    eq(diff.stillIssues, 1, 'still: h1');
+
+    const pageA = diff.pages.find((p) => p.url === 'https://x.com/a');
+    eq(pageA.status, 'changed', 'a changed');
+    eq(pageA.scoreDelta, 12, 'a score delta');
+    eq(pageA.fixed.map((i) => i.id).join(','), 'title', 'a fixed');
+    eq(pageA.still.map((i) => i.id).join(','), 'h1', 'a still');
+    eq(diff.pages.find((p) => p.url === 'https://x.com/b').status, 'added', 'b added');
+    eq(diff.pages.find((p) => p.url === 'https://x.com/c').status, 'removed', 'c removed');
+  });
+
+  check('diff: empty previous crawl reports no comparison', () => {
+    const diff = diffCrawls({
+      previous: [],
+      current: [mkPage('https://x.com/a', 80, [mkIssue('h1')])],
+      previousStartedAt: null,
+      currentStartedAt: '2026-12-17T00:00:00Z',
+      previousAverage: null,
+      currentAverage: 80,
+    });
+    eq(diff.hasPrevious, false, 'no previous');
+    eq(diff.scoreDelta, null, 'no delta');
+    eq(diff.newIssues, 1, 'single page issue counted as new');
+  });
+
+  // ---- 站点与爬取仓储（lib/sites.ts）----
+  const sites = require('../.tmp-audit/sites.js');
+
+  await checkAsync('sites: unconfigured returns not-configured', async () => {
+    clearDbEnv();
+    delete process.env.SUPABASE_SERVICE_KEY;
+    const added = await sites.addSite('x@y.com', { url: 'https://x.com', host: 'x.com', plan: 'free', schedule: 'weekly' });
+    eq(added.ok, false, 'add not ok');
+    eq(added.code, 'not-configured', 'code');
+    const list = await sites.listSites('x@y.com');
+    eq(list.ok, false, 'list not ok');
+    eq(list.code, 'not-configured', 'code');
+  });
+
+  await checkAsync('sites: addSite writes lowercased email to namespaced table', async () => {
+    process.env.SUPABASE_URL = 'https://demo.supabase.co/';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    let seen = null;
+    const restore = stubFetch(async (url, init) => {
+      seen = { url, init };
+      return { ok: true, status: 201, json: async () => [{ id: 's1', user_email: 'x@y.com', host: 'x.com', url: 'https://x.com', plan: 'solo', schedule: 'weekly', last_crawled_at: null, created_at: '2026-12-18T00:00:00Z' }] };
+    });
+    try {
+      const r = await sites.addSite('X@Y.com', { url: 'https://x.com', host: 'x.com', plan: 'solo', schedule: 'weekly' });
+      eq(r.ok, true, 'ok');
+      ok(seen.url.includes('moose_sites'), 'table namespaced');
+      const sent = JSON.parse(seen.init.body)[0];
+      eq(sent.user_email, 'x@y.com', 'email lowercased');
+      eq(sent.host, 'x.com', 'host');
+      eq(sent.plan, 'solo', 'plan snapshot');
+    } finally {
+      restore();
+      clearDbEnv();
+      delete process.env.SUPABASE_SERVICE_KEY;
+    }
+  });
+
+  await checkAsync('sites: listSites maps rows and latest crawl per site', async () => {
+    process.env.SUPABASE_URL = 'https://demo.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    const restore = stubFetch(async (url) => {
+      if (url.includes('moose_crawls')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            { id: 'c2', user_email: 'x@y.com', site_id: 's1', host: 'x.com', started_at: '2026-12-18T02:00:00Z', finished_at: '2026-12-18T02:01:00Z', status: 'done', page_count: 4, average_score: 81, grade: 'Good', summary: null, trigger: 'manual' },
+            { id: 'c1', user_email: 'x@y.com', site_id: 's1', host: 'x.com', started_at: '2026-12-11T02:00:00Z', finished_at: '2026-12-11T02:01:00Z', status: 'done', page_count: 3, average_score: 70, grade: 'Needs work', summary: null, trigger: 'cron' },
+          ],
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => [
+          { id: 's1', user_email: 'x@y.com', host: 'x.com', url: 'https://x.com', plan: 'solo', schedule: 'weekly', last_crawled_at: '2026-12-18T02:01:00Z', created_at: '2026-12-10T00:00:00Z' },
+        ],
+      };
+    });
+    try {
+      const r = await sites.listSites('X@Y.com');
+      eq(r.ok, true, 'ok');
+      eq(r.data.length, 1, 'one site');
+      eq(r.data[0].lastCrawl?.id, 'c2', 'latest crawl attached');
+      eq(r.data[0].lastCrawl?.averageScore, 81, 'latest score');
+    } finally {
+      restore();
+      clearDbEnv();
+      delete process.env.SUPABASE_SERVICE_KEY;
+    }
+  });
+
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail === 0 ? 0 : 1);
 })();

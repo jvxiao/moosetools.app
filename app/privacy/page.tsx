@@ -6,7 +6,7 @@ import { pageMeta } from '@/lib/seo';
 export const metadata: Metadata = pageMeta({
   title: 'Privacy Policy',
   description:
-    'What MooseTools actually stores today: an optional email list, short-lived rate-limit counters, cookieless page counts, and server logs. No cookies, no advertising pixels, no accounts.',
+    'What MooseTools actually stores today: an optional email list, a signed session cookie, short-lived rate-limit counters, cookieless page counts, and server logs. No advertising pixels, no cross-site tracking.',
   path: '/privacy/',
 });
 
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
 
       <div className="container">
         <div className="prose">
-          <p className="prose__meta">Last updated: 12 December 2026</p>
+          <p className="prose__meta">Last updated: 18 December 2026</p>
 
           <h2>1. Who we are</h2>
           <p>
@@ -63,8 +63,11 @@ export default function PrivacyPage() {
             <li>
               <strong>Your account, if you sign in.</strong> We store the address, a scrypt hash of
               your password (never the plaintext), the time you last signed in, your plan and your
-              credit balance. Nothing about the pages you check is attached to the account unless you
-              save a report to it in a later release.
+              credit balance. Signed-in checks also keep a short history of the pages you ran: URL,
+              host, score, grade, issue count and status. Watched sites and their crawl batches are
+              stored the same way — each crawl keeps page URLs, scores, grades and the findings per
+              page — so a report can be reopened and compared against the previous one. Nothing about
+              the raw HTML is saved; the record is the summary listed above.
             </li>
             <li>
               <strong>A salted hash of your IP, for the email form only.</strong> Used to tell a
@@ -89,11 +92,12 @@ export default function PrivacyPage() {
           <p>
             The page you submit is fetched by our server, analysed in memory and discarded. It is
             not saved as a project, not queued for later, and not attached to your email address if
-            you also left one. A shared result is either carried entirely inside its own URL (the
-            compressed report in the link), or, when the short link is used, stored as a snapshot
-            in our database so the link stays short. The stored snapshot contains only the page
-            URL, score and findings — no email address, no IP address, and no account is attached to
-            it.
+            you also left one. For signed-in visitors the saved record is the summary listed in
+            section 2 — URL, score, grade, findings — never the fetched HTML. A shared result is
+            either carried entirely inside its own URL (the compressed report in the link), or, when
+            the short link is used, stored as a snapshot in our database so the link stays short.
+            The stored snapshot contains only the page URL, score and findings — no email address,
+            no IP address, and no account is attached to it.
           </p>
           <p>
             We never store your password in plaintext — only a scrypt hash. No payment details, no
@@ -141,9 +145,9 @@ export default function PrivacyPage() {
           <h2>6. Retention and deletion</h2>
           <p>
             Email addresses are kept until you unsubscribe or ask us to delete them. Either way it
-            happens within 30 days, and we will confirm by reply. Rate-limit counters expire in
-            hours; server logs follow the host&rsquo;s retention. There is no backup of the email
-            table kept anywhere else.
+            happens within 30 days, and we will confirm by reply. Check and crawl history is kept
+            until you ask us to remove it. Rate-limit counters expire in hours; server logs follow
+            the host&rsquo;s retention. There is no backup of the email table kept anywhere else.
           </p>
 
           <h2>7. Your rights</h2>
@@ -156,12 +160,13 @@ export default function PrivacyPage() {
 
           <h2>8. What is not built yet</h2>
           <p>
-            Accounts, paid subscriptions, payment processing, scheduled whole-site crawls, white-label
-            PDF reports and any customer dashboard do not exist today. They are described on the{' '}
-            <Link href="/pricing/">pricing page</Link> as something being built, not as something
-            running. Every one of them would collect more than this page currently describes, so
-            this policy will be rewritten <em>before</em> the first of them goes live, and the change
-            will be listed in the <Link href="/changelog/">changelog</Link>.
+            Paid checkout and payment processing, white-label branding (your logo, colours,
+            signature) and reports emailed straight to your client do not exist today. Accounts,
+            check history and watched-site crawl reports are live and described above; the{' '}
+            <Link href="/pricing/">pricing page</Link> lists the paid plans as something you can
+            request access to, not as a working checkout. Anything that would collect more than this
+            page currently describes will be written here <em>before</em> it goes live, and the
+            change will be listed in the <Link href="/changelog/">changelog</Link>.
           </p>
 
           <h2>9. Children</h2>
