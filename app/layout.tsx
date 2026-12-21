@@ -48,9 +48,24 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   },
   verification,
+  /**
+   * 图标全部走位图：Google 搜索结果、浏览器标签、iOS 主屏都认 PNG/ICO，
+   * 之前只有一张 32×32 的 SVG、且 /favicon.ico 是 404，所以搜出来是空图标。
+   * 尺寸由 scripts/build-icons.mjs 生成，换图只需换源图重跑。
+   */
   icons: {
-    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/icons/icon-48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icons/icon-96.png', sizes: '96x96', type: 'image/png' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    shortcut: [{ url: '/favicon.ico' }],
+    // 显式声明 apple：icons 一旦手写，文件约定就不再自动插入 apple-touch-icon
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
   },
+  manifest: '/manifest.webmanifest',
   formatDetection: { telephone: false, email: false, address: false },
 };
 

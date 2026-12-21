@@ -9,7 +9,7 @@
  * 产物：public/og/*.png
  */
 import { execFile } from 'node:child_process';
-import { mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdir, writeFile, rm, copyFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -160,34 +160,16 @@ function shoot(edge, file, index) {
   });
 }
 
-/** Organization.logo 要位图，Google 不接受 SVG，所以单独出一张 512 方图 */
-const logoHtml = `<!doctype html>
-<html><head><meta charset="utf-8"><style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  html,body{width:512px;height:512px;overflow:hidden}
-  .tile{width:512px;height:512px;display:grid;place-items:center;
-    background:radial-gradient(420px 320px at 30% 10%, rgba(232,165,75,.18), transparent 60%), #08090b}
-  svg{width:300px;height:300px;color:#e8a54b}
-</style></head>
-<body><div class="tile">${antler.replace('<svg', '<svg stroke-width="1.1"')}</div></body></html>`;
-
-function shootLogo(edge) {
-  return new Promise((resolve, reject) => {
-    const args = [
-      '--headless=new',
-      '--disable-gpu',
-      '--hide-scrollbars',
-      `--user-data-dir=${path.join(tmpDir, 'profile-logo')}`,
-      '--virtual-time-budget=1200',
-      '--window-size=512,512',
-      `--screenshot=${path.join(root, 'public', 'logo-512.png')}`,
-      `file:///${path.join(tmpDir, 'logo.html').replace(/\\/g, '/')}`,
-    ];
-    execFile(edge, args, { timeout: 60_000 }, (error) => {
-      if (error) reject(error);
-      else resolve();
-    });
-  });
+/**
+ * Organization.logo 要位图，Google 不接受 SVG。
+ * 直接用 favicon 的 512 源复制一份，保证结构化数据和站点图标是同一个标志，
+ * 换图时跑完 scripts/build-icons.mjs 再跑本脚本即可。
+ */
+async function copyLogo() {
+  await copyFile(
+    path.join(root, 'public', 'icons', 'icon-512.png'),
+    path.join(root, 'public', 'logo-512.png')
+  );
 }
 
 async function main() {
@@ -201,8 +183,7 @@ async function main() {
     console.log(`  ok  public/og/${card.file}.png`);
   }
 
-  await writeFile(path.join(tmpDir, 'logo.html'), logoHtml, 'utf8');
-  await shootLogo(edge);
+  await copyLogo();
   console.log('  ok  public/logo-512.png');
 
   await rm(tmpDir, { recursive: true, force: true });
