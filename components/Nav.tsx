@@ -13,10 +13,7 @@ export async function Nav() {
       <div className="nav__inner">
         <Link href="/" className="brand" aria-label={`${site.name} home`}>
           <AntlerMark />
-          <span>
-            {site.name}
-            <span className="brand__tld">.app</span>
-          </span>
+          <span>{site.name}</span>
         </Link>
 
         <nav className="nav__links" aria-label="Main">

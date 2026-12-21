@@ -12,10 +12,7 @@ export function DashHeader() {
       <div className="dash-header__inner">
         <Link href="/" className="brand" aria-label={`${site.name} home`}>
           <AntlerMark />
-          <span>
-            {site.name}
-            <span className="brand__tld">.app</span>
-          </span>
+          <span>{site.name}</span>
         </Link>
         <Link className="btn btn--ghost btn--sm" href="/site-audit/">
           Check a page

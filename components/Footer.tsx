@@ -10,10 +10,7 @@ export function Footer() {
           <div>
             <Link href="/" className="brand">
               <AntlerMark />
-              <span>
-                {site.name}
-                <span className="brand__tld">.app</span>
-              </span>
+              <span>{site.name}</span>
             </Link>
             <p className="footer__brand-text">
               Page checks for people who ship sites for other people. Ten checks free on any URL,
