@@ -20,6 +20,7 @@ export type UserRow = {
   createdAt: string;
   lastLoginAt: string | null;
   emailConfirmedAt: string | null;
+  isAdmin: boolean;
 };
 
 type Row = {
@@ -31,6 +32,7 @@ type Row = {
   created_at: string;
   last_login_at: string | null;
   email_confirmed_at: string | null;
+  is_admin?: boolean | null;
 };
 
 function mapRow(row: Row): UserRow {
@@ -42,6 +44,9 @@ function mapRow(row: Row): UserRow {
     createdAt: row.created_at,
     lastLoginAt: row.last_login_at,
     emailConfirmedAt: row.email_confirmed_at,
+    // 老库还没执行 20261221000000_moose_admin.sql 时该列不存在，
+    // select=* 里就没有这个键，按 false 处理，不会抛错。
+    isAdmin: row.is_admin === true,
   };
 }
 

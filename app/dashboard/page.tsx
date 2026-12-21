@@ -7,6 +7,7 @@ import { findUserByEmail } from '@/lib/users';
 import { listChecks } from '@/lib/history';
 import { listSites, listCrawls } from '@/lib/sites';
 import { DashboardShell } from '@/components/DashboardShell';
+import { isAdminAccount } from '@/lib/admin-stats';
 
 export const metadata: Metadata = pageMeta({
   title: 'Dashboard',
@@ -33,5 +34,13 @@ export default async function DashboardPage() {
   const sites = sitesResult.ok ? sitesResult.data : [];
   const crawls = crawlsResult.ok ? crawlsResult.data : [];
 
-  return <DashboardShell user={user} checks={checks} sites={sites} crawls={crawls} />;
+  return (
+    <DashboardShell
+      user={user}
+      checks={checks}
+      sites={sites}
+      crawls={crawls}
+      admin={isAdminAccount(user, process.env.ADMIN_EMAILS ?? '')}
+    />
+  );
 }

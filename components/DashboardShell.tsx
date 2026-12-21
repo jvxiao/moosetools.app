@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { LogoutButton } from './LogoutButton';
 import { SitesPanel } from './SitesPanel';
 import { DashHeader } from './DashHeader';
+import { useBodyClass } from './useBodyClass';
 import type { CheckRow } from '@/lib/history';
 import type { CrawlRow, SiteRow } from '@/lib/sites';
 import { isPro, limitsFor, normalizePlan, CREDITS_PER_CRAWL } from '@/lib/limits';
@@ -24,6 +25,8 @@ type DashboardShellProps = {
   checks: CheckRow[];
   sites: SiteRow[];
   crawls: CrawlRow[];
+  /** 服务端算好再传进来：管理员判定要读 env 兜底，客户端拿不到。 */
+  admin?: boolean;
 };
 
 const NAV: { id: SectionId; label: string; group: 'Workspace' | 'Account' }[] = [
@@ -76,16 +79,13 @@ function triggerLabel(trigger: string): string {
   return trigger;
 }
 
-export function DashboardShell({ user, checks, sites, crawls }: DashboardShellProps) {
+export function DashboardShell({ user, checks, sites, crawls, admin = false }: DashboardShellProps) {
   const [section, setSection] = useState<SectionId>('overview');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [siteFilter, setSiteFilter] = useState('');
 
   // dashboard 内隐藏全站营销导航，换成精简站内栏；离开页面时还原。
-  useEffect(() => {
-    document.body.classList.add('dashboard-mode');
-    return () => document.body.classList.remove('dashboard-mode');
-  }, []);
+  useBodyClass('dashboard-mode');
 
   const pro = isPro(user.plan);
   const limits = limitsFor(user.plan);
@@ -155,6 +155,11 @@ export function DashboardShell({ user, checks, sites, crawls }: DashboardShellPr
               {item.label}
             </button>
           ))}
+          {admin && (
+            <Link className="dash__nav-item" href="/admin/">
+              Admin panel
+            </Link>
+          )}
         </nav>
       </aside>
 

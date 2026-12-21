@@ -85,6 +85,9 @@ app/
   tools/page.tsx              check index
   tools/json-formatter/       browser-only JSON tool
   pricing/ about/ changelog/  marketing pages
+  dashboard/page.tsx          signed-in workspace (sites, crawls, history, account)
+  admin/page.tsx              owner-only panel: product stats + user management (404 for everyone else)
+  api/admin/users/route.ts    GET list / PATCH plan, credits, confirmation, admin flag
   privacy/ terms/             legal pages
   sitemap.ts robots.ts        generated → /sitemap.xml, /robots.txt
 components/
@@ -94,6 +97,8 @@ components/
   SubscribeForm.tsx           email capture, used on three pages
   Analytics.tsx TrackView.tsx analytics loader + per-page custom event
   Inspector.tsx               client component for the six single-purpose checks
+  DashboardShell.tsx          signed-in workspace shell
+  AdminShell.tsx              admin panel shell: overview charts + user table
   ToolCard.tsx PlanCard.tsx   shared cards
 lib/
   html.ts                     tolerant HTML extraction (no cheerio, no jsdom)
@@ -108,6 +113,8 @@ lib/
   inspect/{robots,sitemap,redirect,hreflang,schema,og}.ts   one file per check
   inspect/index.ts            orchestration + the copy for each page
   site.ts / tools.ts / plans.ts
+  admin.ts                    /admin data access + requireAdmin (server only)
+  admin-stats.ts              pure roll-ups: day buckets, plan mix, host ranking
 tests/
   engine.test.cjs             plain node asserts, run against compiled lib/*.js
 supabase/

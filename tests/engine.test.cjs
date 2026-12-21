@@ -11,6 +11,14 @@ const { analyseOg, extractOg, imageSize } = require('../.tmp-audit/inspect/og.js
 
 const { encodeSnapshot, decodeSnapshot, snapshotFromResult } = require('../.tmp-audit/share.js');
 
+const {
+  bucketByDay,
+  summarizePlans,
+  summarizeHosts,
+  averageScore,
+  isAdminAccount,
+} = require('../.tmp-audit/admin-stats.js');
+
 let pass = 0;
 let fail = 0;
 
@@ -1299,6 +1307,55 @@ const sampleResult = {
       clearDbEnv();
       delete process.env.SUPABASE_SERVICE_KEY;
     }
+  });
+
+  check('admin: bucketByDay fills empty days and drops rows outside the window', () => {
+    const now = new Date('2026-12-21T10:00:00Z');
+    const buckets = bucketByDay(
+      ['2026-12-21T09:00:00Z', '2026-12-19T23:00:00Z', '2026-11-01T00:00:00Z', null],
+      3,
+      now
+    );
+    eq(buckets.length, 3, 'three days');
+    eq(buckets[0].date, '2026-12-19', 'starts two days back');
+    eq(buckets[0].count, 1, 'one on the 19th');
+    eq(buckets[1].count, 0, 'empty day is zero');
+    eq(buckets[2].count, 1, 'one today');
+  });
+
+  check('admin: summarizePlans always exposes the three tiers', () => {
+    const plans = summarizePlans([{ plan: 'solo' }, { plan: 'solo' }, { plan: null }]);
+    eq(plans.solo, 2, 'solo count');
+    eq(plans.free, 1, 'null counts as free');
+    eq(plans.agency, 0, 'agency present as zero');
+  });
+
+  check('admin: summarizeHosts ranks by volume and averages scores', () => {
+    const hosts = summarizeHosts(
+      [
+        { host: 'A.com', score: 80 },
+        { host: 'a.com', score: 90 },
+        { host: 'b.com', score: 60 },
+        { host: null, score: 50 },
+      ],
+      2
+    );
+    eq(hosts.length, 2, 'limited to two');
+    eq(hosts[0].host, 'a.com', 'host folded to lower case and first by volume');
+    eq(hosts[0].checks, 2, 'two checks');
+    eq(hosts[0].avgScore, 85, 'average score');
+  });
+
+  check('admin: averageScore returns null without scores', () => {
+    eq(averageScore([]), null, 'empty list');
+    eq(averageScore([{ score: null }, { score: 71 }]), 71, 'null rows ignored');
+  });
+
+  check('admin: isAdminAccount honours the flag then ADMIN_EMAILS', () => {
+    eq(isAdminAccount({ email: 'x@y.com', isAdmin: true }, ''), true, 'flag wins');
+    eq(isAdminAccount({ email: 'X@Y.com', isAdmin: false }, ' a@b.com , x@y.com '), true, 'env list, case folded');
+    eq(isAdminAccount({ email: 'x@y.com', isAdmin: false }, 'a@b.com'), false, 'not listed');
+    eq(isAdminAccount({ email: 'x@y.com' }, ''), false, 'defaults to false');
   });
 
   console.log(`\n${pass} passed, ${fail} failed`);
