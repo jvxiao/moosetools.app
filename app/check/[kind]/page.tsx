@@ -5,8 +5,11 @@ import { Inspector } from '@/components/Inspector';
 import { KINDS, KIND_META, metaFor } from '@/lib/inspect';
 import type { Kind } from '@/lib/inspect/core';
 import { GUIDES } from '@/lib/inspect/guides';
+import { KIND_FAQ } from '@/lib/inspect/faq';
+import { KIND_READ_NEXT } from '@/lib/inspect/related';
 import { KIND_SEO } from '@/lib/inspect/seo';
 import { JsonLd, breadcrumb, pageMeta } from '@/lib/seo';
+import { site } from '@/lib/site';
 
 export const dynamicParams = false;
 
@@ -26,6 +29,7 @@ export async function generateMetadata({
 
   return pageMeta({
     title: seo.title,
+    titleIsFull: seo.titleIsFull,
     description: seo.description,
     path: `/check/${meta.kind}/`,
     image: `/og/${meta.kind}.png`,
@@ -38,8 +42,46 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
   if (!KINDS.includes(kind as Kind)) notFound();
 
   const meta = metaFor(kind);
+  const seo = KIND_SEO[meta.kind];
   const guide = GUIDES[meta.kind];
+  const faq = KIND_FAQ[meta.kind];
+  const readNext = KIND_READ_NEXT[meta.kind];
   const others = KINDS.filter((item) => item !== meta.kind).map((item) => KIND_META[item]);
+  const path = `/check/${meta.kind}/`;
+
+  /** 工具页的 WebApplication 声明：告诉搜索引擎这是一个可以直接用的免费工具 */
+  const webAppSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    '@id': `${site.url}${path}#app`,
+    name: meta.anchor.replace(/\b\w/g, (letter) => letter.toUpperCase()),
+    url: `${site.url}${path}`,
+    applicationCategory: 'DeveloperApplication',
+    applicationSubCategory: 'SEO tool',
+    operatingSystem: 'Web',
+    browserRequirements: 'Requires JavaScript',
+    isAccessibleForFree: true,
+    description: seo.description,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+      description: 'Free, no account required.',
+    },
+    publisher: { '@id': `${site.url}/#organization` },
+  };
+
+  const faqSchema = faq
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faq.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        })),
+      }
+    : null;
 
   return (
     <>
@@ -48,7 +90,7 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
           <span className="eyebrow">
             Free · no signup · {meta.scope === 'domain' ? 'whole domain' : 'single page'}
           </span>
-          <h1 className="page-head__title">{meta.h1}</h1>
+          <h1 className="page-head__title">{seo.h1 ?? meta.h1}</h1>
           <p className="page-head__sub">{meta.lead}</p>
         </div>
       </section>
@@ -167,6 +209,54 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
         </div>
       </section>
 
+      {/* -------------------------------------------------------------- faq */}
+      {faq ? (
+        <section className="section section--tight" id="faq">
+          <div className="container container--narrow">
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">Questions</span>
+                <h2 className="h2">Redirect chains, 301 vs 302, and how many hops is too many</h2>
+              </div>
+            </div>
+            <dl className="faq">
+              {faq.map((item) => (
+                <div className="faq__item" key={item.question}>
+                  <dt className="faq__q">{item.question}</dt>
+                  <dd className="faq__a">{item.answer}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      ) : null}
+
+      {/* --------------------------------------------------------- read next */}
+      {readNext ? (
+        <section className="section section--tight">
+          <div className="container container--narrow">
+            <p className="read-next">
+              {readNext.lead}{' '}
+              {readNext.links.map((link, index) => (
+                <span key={link.href}>
+                  {index === 0 ? 'the ' : index === readNext.links.length - 1 ? ', and the ' : ', the '}
+                  <Link href={link.href}>{link.label}</Link>
+                </span>
+              ))}
+              .
+              {readNext.note ? (
+                <>
+                  {' '}
+                  {readNext.note.before}
+                  <Link href={readNext.note.href}>{readNext.note.label}</Link>
+                  {readNext.note.after}
+                </>
+              ) : null}
+            </p>
+          </div>
+        </section>
+      ) : null}
+
       <section className="section section--tight">
         <div className="container">
           <div className="section-head">
@@ -181,7 +271,7 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
               <li key={item.kind}>
                 <span className="check-list__num">{String(index + 1).padStart(2, '0')}</span>
                 <Link className="check-list__name" href={`/check/${item.kind}/`}>
-                  {item.nav}
+                  {item.anchor}
                 </Link>
                 <span className="check-list__note">{item.lead}</span>
               </li>
@@ -210,6 +300,8 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
         </div>
       </section>
 
+      <JsonLd data={webAppSchema} />
+      {faqSchema ? <JsonLd data={faqSchema} /> : null}
       <JsonLd
         data={breadcrumb([
           { name: 'Home', path: '/' },

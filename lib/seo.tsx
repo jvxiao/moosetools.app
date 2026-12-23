@@ -7,6 +7,11 @@ export const DEFAULT_OG = '/og/default.png';
 export type PageMetaInput = {
   /** 不含品牌后缀，模板会自动加 “ · MooseTools.app” */
   title: string;
+  /**
+   * title 里已经写好了品牌和后缀时置 true，跳过全站模板。
+   * 用于那些标题长到必须自己控制字符预算的页面。
+   */
+  titleIsFull?: boolean;
   description: string;
   /** 带首尾斜杠的站内路径，如 '/check/robots/' */
   path: string;
@@ -24,6 +29,7 @@ export type PageMetaInput = {
  */
 export function pageMeta({
   title,
+  titleIsFull = false,
   description,
   path,
   image = DEFAULT_OG,
@@ -33,7 +39,7 @@ export function pageMeta({
 }: PageMetaInput): Metadata {
   const url = `${site.url}${path}`;
   return {
-    title,
+    title: titleIsFull ? { absolute: title } : title,
     description,
     alternates: { canonical: path },
     robots: noindex ? { index: false, follow: true } : { index: true, follow: true },

@@ -22,6 +22,8 @@ export type KindMeta = {
   kind: Kind;
   name: string;
   nav: string;
+  /** 用作链接文字的说法，带 "checker" 这种真正会被搜的词 */
+  anchor: string;
   h1: string;
   lead: string;
   why: string;
@@ -36,6 +38,7 @@ export const KIND_META: Record<Kind, KindMeta> = {
     kind: 'robots',
     name: 'Robots.txt auditor',
     nav: 'robots.txt',
+    anchor: 'robots.txt checker',
     h1: 'robots.txt, read the way a crawler reads it.',
     lead: 'Which paths are blocked, which asset rules will quietly break rendering, and whether a staging rule shipped to production.',
     why: 'One stray `Disallow: /` takes an entire site out of the index, and nobody notices for weeks because the site still works perfectly in a browser.',
@@ -47,6 +50,7 @@ export const KIND_META: Record<Kind, KindMeta> = {
     kind: 'sitemap',
     name: 'Sitemap auditor',
     nav: 'Sitemap',
+    anchor: 'sitemap checker',
     h1: 'What is in the sitemap, and what is already dead.',
     lead: 'Finds the file where robots.txt points, then fetches the first entries to see whether they still answer 200.',
     why: 'Sitemaps rot silently. Pages get deleted, slugs get renamed, and the file keeps advertising URLs that now return 404 — the fastest way to lose crawl budget.',
@@ -58,6 +62,7 @@ export const KIND_META: Record<Kind, KindMeta> = {
     kind: 'redirect',
     name: 'Redirect chain auditor',
     nav: 'Redirects',
+    anchor: 'redirect checker',
     h1: 'Every hop between the URL and the page.',
     lead: 'Follows the chain one request at a time and shows the status code, the destination and the cost of each hop.',
     why: 'A 302 where a 301 belongs, or a chain that crosses three hops, wastes crawl budget and splits the link equity you already paid for.',
@@ -69,6 +74,7 @@ export const KIND_META: Record<Kind, KindMeta> = {
     kind: 'hreflang',
     name: 'hreflang auditor',
     nav: 'hreflang',
+    anchor: 'hreflang checker',
     h1: 'The hreflang cluster, checked for the four bugs that void it.',
     lead: 'Missing self-reference, missing x-default, malformed codes, and a canonical that points outside the cluster.',
     why: 'A single missing self-reference invalidates the entire set, and the site keeps serving the wrong language to the wrong country with no error anywhere.',
@@ -80,6 +86,7 @@ export const KIND_META: Record<Kind, KindMeta> = {
     kind: 'schema',
     name: 'Structured data auditor',
     nav: 'Schema',
+    anchor: 'structured data checker',
     h1: 'Structured data, checked against what actually earns a rich result.',
     lead: 'Parses every JSON-LD block, lists the types it finds, and flags the required fields that are missing or the markup that has been retired.',
     why: 'Google ignores a node that is missing a required field rather than showing a degraded version. The markup looks fine in the source and does nothing in the SERP.',
@@ -91,6 +98,7 @@ export const KIND_META: Record<Kind, KindMeta> = {
     kind: 'og',
     name: 'Link preview auditor',
     nav: 'Link preview',
+    anchor: 'link preview checker',
     h1: 'See the card before your client pastes the link.',
     lead: 'Renders the preview from the tags and measures the image, because a 400×400 PNG looks fine in the file manager and grey in Slack.',
     why: 'This is the only piece of a launch that the client sees before they see the site. It is also the piece everyone forgets until the link is already in a group chat.',

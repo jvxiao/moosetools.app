@@ -115,7 +115,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             <div className="guide-after__links">
               {related.map((check) => (
                 <Link key={check.kind} href={`/check/${check.kind}/`} className="guide-link">
-                  <span className="guide-link__name">{check.name}</span>
+                  <span className="guide-link__name">{check.anchor}</span>
                   <span className="guide-link__blurb">{check.blurb}</span>
                 </Link>
               ))}

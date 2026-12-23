@@ -164,6 +164,48 @@ export const GUIDES: Guide[] = [
       },
     ],
   },
+  {
+    slug: 'redirect-chains',
+    title: 'A 302 costs you more than a 301, and nobody notices for a year',
+    description:
+      'Why a temporary redirect left in place outlives the reason it was written, how chains grow one rename at a time, and the one-line habit that stops both.',
+    date: '2026-12-23',
+    minutes: 5,
+    related: ['redirect', 'sitemap', 'canonical-tags'],
+    blocks: [
+      {
+        type: 'p',
+        text: 'Every redirect on a small site was correct when it was written. That is the whole problem: a redirect is a sentence about the past — "this URL used to be that URL" — and nothing in the stack ever goes back to check whether the sentence is still true.',
+      },
+      { type: 'h2', text: 'The 302 that stays' },
+      {
+        type: 'p',
+        text: 'A 302 is the honest choice while you are unsure: an A/B test, a launch page, a maintenance window. It tells crawlers the move is provisional, so they keep the old URL indexed. Then the test ends, the launch page becomes the real page, and the 302 stays because it works. Nothing errors. The site loads. And the old URL keeps being treated as the canonical one for as long as the status code says the move is temporary.',
+      },
+      {
+        type: 'p',
+        text: 'The fix is one character of intent: decide whether the old URL is coming back. If it is not, it is a 301, and the crawl signals consolidate onto the destination instead of pausing in front of it.',
+      },
+      { type: 'h2', text: 'Chains grow one rename at a time' },
+      {
+        type: 'p',
+        text: 'Nobody writes a three-hop chain. It appears: /pricing-2024 redirects to /pricing, then /pricing is renamed to /plans and gets its own redirect, and the first rule now goes through the second. Each hop is an extra round trip, and each hop is a place where whatever the link had earned can stop travelling.',
+      },
+      {
+        type: 'p',
+        text: 'The habit that prevents it: when a URL changes, update the existing rules that already point at it, not just the one you are adding. One rule per old URL, pointing at the final destination. If you can reach a page in two hops, the intermediate rule is the bug.',
+      },
+      { type: 'h2', text: 'What to run, and when' },
+      {
+        type: 'p',
+        text: 'Run the redirect check on the URLs you know changed — and on the ones you inherited. The output you are looking for is boring: one hop, 301, final status 200. Anything else is a rule written for a site that no longer exists.',
+      },
+      {
+        type: 'quote',
+        text: 'A redirect is a promise that the old address still knows where the new one lives. Chains are promises nobody kept.',
+      },
+    ],
+  },
 ];
 
 export function guideBySlug(slug: string): Guide | undefined {

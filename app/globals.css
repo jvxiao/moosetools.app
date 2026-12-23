@@ -3232,6 +3232,53 @@ a.card:hover {
   color: var(--dim);
 }
 
+/* --------------------------------------------------------------------------
+   检查页底部：问答 + 下一步读什么
+   -------------------------------------------------------------------------- */
+
+.faq {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.faq__item {
+  padding: 26px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.faq__q {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.faq__a {
+  margin: 10px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.read-next {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.read-next a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(232, 165, 75, 0.4);
+  text-underline-offset: 3px;
+}
+
+.read-next a:hover {
+  text-decoration-color: var(--accent);
+}
+
 /* ==========================================================================
    /sample/ — 样本扫描结果
    ========================================================================== */

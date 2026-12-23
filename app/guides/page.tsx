@@ -6,7 +6,7 @@ import { pageMeta } from '@/lib/seo';
 export const metadata: Metadata = pageMeta({
   title: 'Guides',
   description:
-    'Three notes on the parts of a small site that break quietly: the order to fix findings in, why canonical tags go wrong, and why sitemap lastmod dates are usually a lie.',
+    'Notes on the parts of a small site that break quietly: the order to fix findings in, why canonical tags go wrong, why a stray 302 outlives its reason, and why sitemap lastmod dates are usually a lie.',
   path: '/guides/',
 });
 
@@ -16,7 +16,7 @@ export default function GuidesIndex() {
       <section className="page-head">
         <div className="container">
           <span className="eyebrow">Guides</span>
-          <h1 className="page-head__title">Three things that break quietly</h1>
+          <h1 className="page-head__title">Four things that break quietly</h1>
           <p className="page-head__sub">
             Not tutorials. Each one is a single argument about a decision you will make on a real
             site, written after making it wrong first.
