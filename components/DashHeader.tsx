@@ -14,9 +14,6 @@ export function DashHeader() {
           <AntlerMark />
           <span>{site.name}</span>
         </Link>
-        <Link className="btn btn--ghost btn--sm" href="/site-audit/">
-          Check a page
-        </Link>
       </div>
     </header>
   );

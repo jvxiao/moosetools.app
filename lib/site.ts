@@ -15,11 +15,42 @@ export const site = {
   },
 } as const;
 
-export const navLinks = [
-  { href: '/tools/', label: 'Tools' },
+export type NavMenuItem = {
+  href: string;
+  label: string;
+  hint: string;
+};
+
+export type NavItem = {
+  href: string;
+  label: string;
+  /** 有值时该项在桌面端悬浮展开下拉面板 */
+  menu?: NavMenuItem[];
+  menuTitle?: string;
+};
+
+export const navLinks: NavItem[] = [
+  {
+    href: '/tools/',
+    label: 'Tools',
+    menuTitle: 'Checkers',
+    menu: [
+      {
+        href: '/site-audit/',
+        label: 'Page Check',
+        hint: 'Ten checks on one URL, with the fix written out',
+      },
+      { href: '/check/robots/', label: 'robots.txt', hint: 'What it blocks, and what shipped by accident' },
+      { href: '/check/sitemap/', label: 'Sitemap', hint: 'What it lists, and what still answers 200' },
+      { href: '/check/redirect/', label: 'Redirects', hint: 'Every hop, its status code and what it costs' },
+      { href: '/check/hreflang/', label: 'hreflang', hint: 'The four mistakes that void the whole block' },
+      { href: '/check/schema/', label: 'Structured data', hint: 'Required fields that silently kill rich results' },
+      { href: '/check/og/', label: 'Link preview', hint: 'The card as the platform actually renders it' },
+    ],
+  },
   { href: '/pricing/', label: 'Pricing' },
   { href: '/changelog/', label: 'Changelog' },
-] as const;
+];
 
 export const footerLinks = [
   {

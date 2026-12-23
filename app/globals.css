@@ -291,6 +291,126 @@ svg {
   color: var(--ink);
 }
 
+/* --- Tools 悬浮菜单 ------------------------------------------------------- */
+
+.nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--nav-h);
+}
+
+.nav__link--menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.nav__chev {
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.6;
+  transition: transform 0.18s ease, margin-top 0.18s ease;
+}
+
+.nav__item:hover .nav__chev,
+.nav__item:focus-within .nav__chev {
+  margin-top: 3px;
+  transform: rotate(225deg);
+}
+
+.nav__menu {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 60;
+  /* 6px 的透明上边距用来补住链接和面板之间的缝，否则鼠标一移开就收起来 */
+  padding-top: 6px;
+  transform: translateX(-50%) translateY(-6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+}
+
+.nav__item:hover .nav__menu,
+.nav__item:focus-within .nav__menu {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.nav__menu-panel {
+  width: 640px;
+  padding: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.6);
+}
+
+.nav__menu-title {
+  padding: 2px 12px 8px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.nav__menu-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav__menu-link {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  transition: background 0.14s ease;
+}
+
+.nav__menu-link:hover {
+  background: var(--surface-3);
+}
+
+.nav__menu-label {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.nav__menu-hint {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.nav__menu-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding: 11px 12px 3px;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  color: var(--accent);
+}
+
+.nav__menu-all:hover {
+  color: #f2b562;
+}
+
 .nav__actions {
   display: flex;
   align-items: center;
@@ -299,12 +419,6 @@ svg {
 
 @media (max-width: 820px) {
   .nav__links {
-    display: none;
-  }
-}
-
-@media (max-width: 420px) {
-  .nav__actions .btn--ghost {
     display: none;
   }
 }

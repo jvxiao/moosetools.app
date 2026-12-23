@@ -84,3 +84,41 @@ console.log(`favicon.ico  ${ico.length} B  (${ICO_SIZES.join('/')})`);
 const apple = await pngAt(master, 180);
 await writeFile(resolve(root, 'app/apple-icon.png'), apple);
 console.log(`app/apple-icon.png  180  ${apple.length} B`);
+
+/**
+ * 导航栏用的小标记：图标那块深色底在导航上会变成一个小方块，所以单独导出
+ * 透明底的橙色「盾 + 鹿」。
+ *
+ * 抠法：橙色和底色的差别在色度上——橙的 R 比 B 高出一大截，深色底和白色留白
+ * 都几乎没有这个差。于是把 (R - B) 归一化成 alpha：橙留、底透明，抗锯齿的边缘
+ * 因为是两者线性混合，alpha 也是线性过渡，缩小后不会出现硬边。
+ */
+async function buildMark(input, size) {
+  const { data, info } = await sharp(input)
+    .resize(size, size, { kernel: 'lanczos3' })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const out = Buffer.alloc(info.width * info.height * 4);
+  const SPAN = 150; // 纯橙的 R-B 大约 158，取 150 让主体直接吃满
+
+  for (let i = 0; i < data.length; i += 4) {
+    const chroma = data[i] - data[i + 2];
+    const a = Math.max(0, Math.min(1, chroma / SPAN));
+    out[i] = data[i];
+    out[i + 1] = data[i + 1];
+    out[i + 2] = data[i + 2];
+    out[i + 3] = Math.round(a * (data[i + 3] / 255) * 255);
+  }
+
+  return sharp(out, { raw: { width: info.width, height: info.height, channels: 4 } })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
+
+for (const size of [64, 128, 256]) {
+  const data = await buildMark(master, size);
+  await writeFile(resolve(root, `public/icons/mark-${size}.png`), data);
+  console.log(`icons/mark-${size}.png  ${data.length} B`);
+}
