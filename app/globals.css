@@ -3327,6 +3327,39 @@ a.card:hover {
   }
 }
 
+/* 页尾的付费区块：原来挤在“为什么重要”旁边，现在单独收尾 */
+.paid-block {
+  display: grid;
+  gap: 20px;
+  padding: 36px 40px;
+  border: 1px solid rgba(232, 165, 75, 0.28);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(232, 165, 75, 0.06), var(--surface));
+}
+
+.paid-block__head {
+  display: grid;
+  gap: 10px;
+}
+
+.paid-block__head .h2 {
+  margin: 0;
+}
+
+.paid-block .split__list {
+  margin: 0;
+}
+
+.paid-block .btn {
+  justify-self: start;
+}
+
+@media (max-width: 720px) {
+  .paid-block {
+    padding: 26px 22px;
+  }
+}
+
 /* ==========================================================================
    /sample/ — 样本扫描结果
    ========================================================================== */

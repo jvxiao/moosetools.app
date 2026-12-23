@@ -110,34 +110,35 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
         </div>
       </section>
 
-      <section className="section">
+      {/* ------------------------------------------------------------ flags */}
+      <section className="section section--tight">
         <div className="container">
-          <div className="split">
-            <div className="split__col">
-              <span className="eyebrow">Why this one matters</span>
-              <h2 className="h2">It fails silently</h2>
-              <p className="lede">{meta.why}</p>
-              <p className="lede">
-                Nothing in this check needs a browser, a login or the site owner’s cooperation —
-                which is exactly why it is the kind of thing you want to run before a handover
-                instead of after.
-              </p>
-            </div>
-
-            <div className="split__col split__col--paid">
-              <span className="eyebrow">What the paid plan adds</span>
-              <h2 className="h2">The same check, on every page, every week</h2>
-              <ul className="split__list">
-                <li>Every URL discovered, not just the one you pasted</li>
-                <li>Re-runs on a schedule and keeps the history</li>
-                <li>Diff: new problems, fixed ones, still-there ones</li>
-                <li>White-label PDF, sent to the client from your address</li>
-              </ul>
-              <Link href="/pricing/" className="btn btn--primary btn--sm">
-                See plans
-              </Link>
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">What it reports</span>
+              <h2 className="h2">Everything this check looks for</h2>
             </div>
           </div>
+
+          <ul className="guide__flags">
+            {guide.flags.map((flag) => (
+              <li key={flag}>{flag}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------- why */}
+      <section className="section section--tight">
+        <div className="container container--narrow">
+          <span className="eyebrow">Why this one matters</span>
+          <h2 className="h2">It fails silently</h2>
+          <p className="lede">{meta.why}</p>
+          <p className="lede">
+            Nothing in this check needs a browser, a login or the site owner’s cooperation — which
+            is exactly why it is the kind of thing you want to run before a handover instead of
+            after.
+          </p>
         </div>
       </section>
 
@@ -169,24 +170,6 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
                   <p>{item.body}</p>
                 </div>
               </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------ flags */}
-      <section className="section section--tight">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">What it reports</span>
-              <h2 className="h2">Everything this check looks for</h2>
-            </div>
-          </div>
-
-          <ul className="guide__flags">
-            {guide.flags.map((flag) => (
-              <li key={flag}>{flag}</li>
             ))}
           </ul>
         </div>
@@ -332,6 +315,27 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
                 Compare plans
               </Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --------------------------------------------------------- paid plan */}
+      <section className="section" id="paid">
+        <div className="container">
+          <div className="paid-block">
+            <div className="paid-block__head">
+              <span className="eyebrow">What the paid plan adds</span>
+              <h2 className="h2">The same check, on every page, every week</h2>
+            </div>
+            <ul className="split__list">
+              <li>Every URL discovered, not just the one you pasted</li>
+              <li>Re-runs on a schedule and keeps the history</li>
+              <li>Diff: new problems, fixed ones, still-there ones</li>
+              <li>White-label PDF, sent to the client from your address</li>
+            </ul>
+            <Link href="/pricing/" className="btn btn--primary">
+              See plans
+            </Link>
           </div>
         </div>
       </section>
