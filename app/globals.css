@@ -3279,6 +3279,54 @@ a.card:hover {
   text-decoration-color: var(--accent);
 }
 
+/* 品牌化副题：H1 换成搜索词之后，原来那句留在这里 */
+.page-head__tagline {
+  margin: 14px 0 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--accent);
+  letter-spacing: -0.005em;
+}
+
+.page-head__tagline + .page-head__sub {
+  margin-top: 12px;
+}
+
+/* 速查表：左边是可以抄的键，右边是解释 */
+.ref-table {
+  margin: 28px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.ref-table__row {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ref-table__key {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--accent);
+}
+
+.ref-table__val {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .ref-table__row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
 /* ==========================================================================
    /sample/ — 样本扫描结果
    ========================================================================== */

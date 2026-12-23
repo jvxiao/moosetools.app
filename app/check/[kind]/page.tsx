@@ -7,6 +7,7 @@ import type { Kind } from '@/lib/inspect/core';
 import { GUIDES } from '@/lib/inspect/guides';
 import { KIND_FAQ } from '@/lib/inspect/faq';
 import { KIND_READ_NEXT } from '@/lib/inspect/related';
+import { KIND_REFERENCE } from '@/lib/inspect/reference';
 import { KIND_SEO } from '@/lib/inspect/seo';
 import { JsonLd, breadcrumb, pageMeta } from '@/lib/seo';
 import { site } from '@/lib/site';
@@ -46,6 +47,7 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
   const guide = GUIDES[meta.kind];
   const faq = KIND_FAQ[meta.kind];
   const readNext = KIND_READ_NEXT[meta.kind];
+  const reference = KIND_REFERENCE[meta.kind];
   const others = KINDS.filter((item) => item !== meta.kind).map((item) => KIND_META[item]);
   const path = `/check/${meta.kind}/`;
 
@@ -91,6 +93,8 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
             Free · no signup · {meta.scope === 'domain' ? 'whole domain' : 'single page'}
           </span>
           <h1 className="page-head__title">{seo.h1 ?? meta.h1}</h1>
+          {/* 品牌化的那句降级为副题：搜索结果里要有搜索词，页面上要留住语气 */}
+          {seo.h1 ? <p className="page-head__tagline">{meta.h1}</p> : null}
           <p className="page-head__sub">{meta.lead}</p>
         </div>
       </section>
@@ -209,6 +213,38 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
         </div>
       </section>
 
+      {/* -------------------------------------------------------- reference */}
+      {reference ? (
+        <section className="section section--tight" id="reference">
+          <div className="container">
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">{reference.eyebrow}</span>
+                <h2 className="h2">{reference.title}</h2>
+                {reference.lead ? <p className="lede">{reference.lead}</p> : null}
+              </div>
+            </div>
+
+            {reference.code ? (
+              <pre className="guide__curl">
+                <code>{reference.code.body}</code>
+              </pre>
+            ) : null}
+
+            {reference.rows ? (
+              <dl className="ref-table" aria-label={reference.rowsLabel}>
+                {reference.rows.map((row) => (
+                  <div className="ref-table__row" key={row.k}>
+                    <dt className="ref-table__key">{row.k}</dt>
+                    <dd className="ref-table__val">{row.v}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
       {/* -------------------------------------------------------------- faq */}
       {faq ? (
         <section className="section section--tight" id="faq">
@@ -262,7 +298,7 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
           <div className="section-head">
             <div>
               <span className="eyebrow">The other five</span>
-              <h2 className="h2">Same engine, different question</h2>
+              <h2 className="h2">If it is not the {meta.anchor}, it is one of these</h2>
             </div>
           </div>
 
