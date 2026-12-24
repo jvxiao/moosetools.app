@@ -130,15 +130,19 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
 
       {/* -------------------------------------------------------------- why */}
       <section className="section section--tight">
-        <div className="container container--narrow">
-          <span className="eyebrow">Why this one matters</span>
-          <h2 className="h2">It fails silently</h2>
-          <p className="lede">{meta.why}</p>
-          <p className="lede">
-            Nothing in this check needs a browser, a login or the site owner’s cooperation — which
-            is exactly why it is the kind of thing you want to run before a handover instead of
-            after.
-          </p>
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">Why this one matters</span>
+              <h2 className="h2">It fails silently</h2>
+              <p className="lede">{meta.why}</p>
+              <p className="lede">
+                Nothing in this check needs a browser, a login or the site owner’s cooperation —
+                which is exactly why it is the kind of thing you want to run before a handover
+                instead of after.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -231,7 +235,7 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
       {/* -------------------------------------------------------------- faq */}
       {faq ? (
         <section className="section section--tight" id="faq">
-          <div className="container container--narrow">
+          <div className="container">
             <div className="section-head">
               <div>
                 <span className="eyebrow">Questions</span>
@@ -253,7 +257,7 @@ export default async function CheckPage({ params }: { params: Promise<{ kind: st
       {/* --------------------------------------------------------- read next */}
       {readNext ? (
         <section className="section section--tight">
-          <div className="container container--narrow">
+          <div className="container">
             <p className="read-next">
               {readNext.lead}{' '}
               {readNext.links.map((link, index) => (

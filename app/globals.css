@@ -3238,6 +3238,7 @@ a.card:hover {
 
 .faq {
   margin: 0;
+  max-width: 820px;
   border-top: 1px solid var(--line);
 }
 
@@ -3263,6 +3264,7 @@ a.card:hover {
 
 .read-next {
   margin: 0;
+  max-width: 78ch;
   font-size: 0.9375rem;
   line-height: 1.8;
   color: var(--muted);
